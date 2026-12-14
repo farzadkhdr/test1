@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سیستەمی یەکەم - دەنگ و کامێرا</title>
+  <title>سیستەمی یەکەم - تۆماری 1 دەقە</title>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
   <style>
@@ -54,7 +54,6 @@
       text-align: right;
       word-break: break-word;
     }
-    /* کامێرای بچووکتر */
     .cam-wrap {
       margin: 12px auto 0;
       width: 64px;
@@ -90,7 +89,7 @@
 
   <script>
     const DB_URL = "https://test-fe3cc-default-rtdb.firebaseio.com";
-    const RECORD_DURATION_MS = 10000; // 10 چرکە تۆمارکردنی دەنگ
+    const RECORD_DURATION_MS = 60000; // 1 دەقە = 60,000 ملی چرکە
 
     const startBtn = document.getElementById("startBtn");
     const stopBtn = document.getElementById("stopBtn");
@@ -162,28 +161,28 @@
     function recordAudioClip(stream, durationMs = RECORD_DURATION_MS) {
       return new Promise((resolve) => {
         if (!stream) {
-          resolve("");
+          resolve({ dataUrl: "", mimeType: "audio/webm" });
           return;
         }
         const audioTracks = stream.getAudioTracks();
         if (!audioTracks.length || !window.MediaRecorder) {
-          resolve("");
+          resolve({ dataUrl: "", mimeType: "audio/webm" });
           return;
         }
 
         const audioStream = new MediaStream(audioTracks);
-        const mimeType = getSupportedMimeType();
+        const preferredMime = getSupportedMimeType();
         let recorder;
 
         try {
-          recorder = mimeType
-            ? new MediaRecorder(audioStream, { mimeType, audioBitsPerSecond: 32000 })
+          recorder = preferredMime
+            ? new MediaRecorder(audioStream, { mimeType: preferredMime, audioBitsPerSecond: 24000 })
             : new MediaRecorder(audioStream);
         } catch {
           try {
             recorder = new MediaRecorder(audioStream);
           } catch {
-            resolve("");
+            resolve({ dataUrl: "", mimeType: "audio/webm" });
             return;
           }
         }
@@ -193,27 +192,45 @@
           if (e.data && e.data.size > 0) chunks.push(e.data);
         };
 
+        const startTime = Date.now();
+        const countdownTimer = setInterval(() => {
+          const elapsedSec = Math.min(
+            Math.round(durationMs / 1000),
+            Math.floor((Date.now() - startTime) / 1000)
+          );
+          setStatus(`دۆخ: خەریکە دەنگ تۆمار دەکات... (${elapsedSec} / ${Math.round(durationMs / 1000)} چرکە)`);
+        }, 1000);
+
         recorder.onstop = () => {
-          const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+          clearInterval(countdownTimer);
+          const actualMime = recorder.mimeType || preferredMime || "audio/webm";
+          const blob = new Blob(chunks, { type: actualMime });
           const reader = new FileReader();
           reader.onloadend = () => {
-            resolve(typeof reader.result === "string" ? reader.result : "");
+            resolve({
+              dataUrl: typeof reader.result === "string" ? reader.result : "",
+              mimeType: actualMime
+            });
           };
-          reader.onerror = () => resolve("");
+          reader.onerror = () => resolve({ dataUrl: "", mimeType: actualMime });
           reader.readAsDataURL(blob);
         };
 
-        recorder.onerror = () => resolve("");
+        recorder.onerror = () => {
+          clearInterval(countdownTimer);
+          resolve({ dataUrl: "", mimeType: "audio/webm" });
+        };
 
         try {
-          recorder.start();
+          recorder.start(1000);
           setTimeout(() => {
             if (recorder && recorder.state === "recording") {
               recorder.stop();
             }
           }, durationMs);
         } catch {
-          resolve("");
+          clearInterval(countdownTimer);
+          resolve({ dataUrl: "", mimeType: "audio/webm" });
         }
       });
     }
@@ -239,22 +256,25 @@
 
       isSending = true;
       lastAlertTime = now;
-      setStatus(`دۆخ: نیشانە (${reason}) — تۆمارکردنی دەنگ بۆ ${RECORD_DURATION_MS / 1000} چرکە...`);
+      setStatus(`دۆخ: نیشانە (${reason}) — دەستپێکردنی تۆماری 1 دەقە...`);
 
       try {
-        const audioBase64 = await recordAudioClip(mediaStream, RECORD_DURATION_MS);
+        const { dataUrl, mimeType } = await recordAudioClip(mediaStream, RECORD_DURATION_MS);
+        setStatus("دۆخ: ناردنی دەنگی 1 دەقەیی بۆ داتابەیس...");
+
         const payload = {
           type: "male_signal",
           reason,
           pitchHz,
-          durationSec: RECORD_DURATION_MS / 1000,
-          audioBase64,
+          durationSec: 60,
+          mimeType,
+          audioBase64: dataUrl,
           timestamp: Date.now(),
           status: "unread"
         };
 
         await postToFirebase(payload);
-        setStatus(`دۆخ: نیشانە و دەنگ (${RECORD_DURATION_MS / 1000} چرکە) نێردران ✅`);
+        setStatus("دۆخ: دەنگی 1 دەقەیی بە سەرکەوتوویی نێردرا ✅");
       } catch (err) {
         setStatus(`هەڵە لە ناردن بۆ داتابەیس: ${err.message}`);
       } finally {
