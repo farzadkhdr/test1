@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سیستەمی یەکەم - کامێرا و وێنە</title>
+  <title>سیستەمی یەکەم - دەنگ و کامێرا</title>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
   <style>
@@ -54,11 +54,12 @@
       text-align: right;
       word-break: break-word;
     }
+    /* کامێرای بچووکتر */
     .cam-wrap {
-      margin: 14px auto 0;
-      width: 120px;
-      height: 80px;
-      border-radius: 8px;
+      margin: 12px auto 0;
+      width: 64px;
+      height: 48px;
+      border-radius: 6px;
       overflow: hidden;
       border: 1px solid #1e293b;
       background: #000;
@@ -73,7 +74,7 @@
 </head>
 <body>
   <div class="box">
-    <h2>سیستەمی هەستەوەر (وێنە)</h2>
+    <h2>سیستەمی هەستەوەر</h2>
     <div>
       <button id="startBtn">Start</button>
       <button id="stopBtn" disabled>Stop</button>
@@ -87,20 +88,20 @@
     <div class="status" id="statusText">دۆخ: وەستاو</div>
   </div>
 
-  <canvas id="snapCanvas" style="display:none;"></canvas>
-
   <script>
     const DB_URL = "https://test-fe3cc-default-rtdb.firebaseio.com";
+    const RECORD_DURATION_MS = 10000; // 10 چرکە تۆمارکردنی دەنگ
 
     const startBtn = document.getElementById("startBtn");
     const stopBtn = document.getElementById("stopBtn");
     const testBtn = document.getElementById("testBtn");
     const statusText = document.getElementById("statusText");
     const videoEl = document.getElementById("cam");
-    const canvasEl = document.getElementById("snapCanvas");
 
     let model = null;
     let mediaStream = null;
+    let audioContext = null;
+    let analyser = null;
     let isRunning = false;
     let isDetecting = false;
     let isSending = false;
@@ -112,15 +113,109 @@
       statusText.textContent = msg;
     }
 
-    function captureSnapshotBase64() {
-      if (!videoEl || videoEl.readyState < 2) return "";
-      const w = 320;
-      const h = 240;
-      canvasEl.width = w;
-      canvasEl.height = h;
-      const ctx = canvasEl.getContext("2d");
-      ctx.drawImage(videoEl, 0, 0, w, h);
-      return canvasEl.toDataURL("image/jpeg", 0.65);
+    function getSupportedMimeType() {
+      const types = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+        "audio/ogg"
+      ];
+      for (const t of types) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) {
+          return t;
+        }
+      }
+      return "";
+    }
+
+    function estimatePitch(buffer, sampleRate) {
+      let sumSq = 0;
+      for (let i = 0; i < buffer.length; i++) {
+        sumSq += buffer[i] * buffer[i];
+      }
+      const rms = Math.sqrt(sumSq / buffer.length);
+      if (rms < 0.025) return 0;
+
+      const minPeriod = Math.floor(sampleRate / 350);
+      const maxPeriod = Math.floor(sampleRate / 75);
+      let bestOffset = -1;
+      let bestCorr = 0;
+
+      for (let offset = minPeriod; offset < maxPeriod; offset++) {
+        let corr = 0;
+        for (let i = 0; i < buffer.length - offset; i++) {
+          corr += buffer[i] * buffer[i + offset];
+        }
+        corr /= (buffer.length - offset);
+        if (corr > bestCorr) {
+          bestCorr = corr;
+          bestOffset = offset;
+        }
+      }
+
+      if (bestCorr > 0.02 && bestOffset > 0) {
+        return Math.round(sampleRate / bestOffset);
+      }
+      return 0;
+    }
+
+    function recordAudioClip(stream, durationMs = RECORD_DURATION_MS) {
+      return new Promise((resolve) => {
+        if (!stream) {
+          resolve("");
+          return;
+        }
+        const audioTracks = stream.getAudioTracks();
+        if (!audioTracks.length || !window.MediaRecorder) {
+          resolve("");
+          return;
+        }
+
+        const audioStream = new MediaStream(audioTracks);
+        const mimeType = getSupportedMimeType();
+        let recorder;
+
+        try {
+          recorder = mimeType
+            ? new MediaRecorder(audioStream, { mimeType, audioBitsPerSecond: 32000 })
+            : new MediaRecorder(audioStream);
+        } catch {
+          try {
+            recorder = new MediaRecorder(audioStream);
+          } catch {
+            resolve("");
+            return;
+          }
+        }
+
+        const chunks = [];
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            resolve(typeof reader.result === "string" ? reader.result : "");
+          };
+          reader.onerror = () => resolve("");
+          reader.readAsDataURL(blob);
+        };
+
+        recorder.onerror = () => resolve("");
+
+        try {
+          recorder.start();
+          setTimeout(() => {
+            if (recorder && recorder.state === "recording") {
+              recorder.stop();
+            }
+          }, durationMs);
+        } catch {
+          resolve("");
+        }
+      });
     }
 
     async function postToFirebase(payload) {
@@ -137,28 +232,29 @@
       return text;
     }
 
-    async function triggerAlert(reason, score = 0, force = false) {
+    async function triggerAlert(reason, pitchHz = 0, force = false) {
       const now = Date.now();
       if (isSending) return;
-      if (!force && now - lastAlertTime < 7000) return;
+      if (!force && now - lastAlertTime < RECORD_DURATION_MS + 3000) return;
 
       isSending = true;
       lastAlertTime = now;
-      setStatus(`دۆخ: نیشانە (${reason}) — گرتن و ناردنی وێنە...`);
+      setStatus(`دۆخ: نیشانە (${reason}) — تۆمارکردنی دەنگ بۆ ${RECORD_DURATION_MS / 1000} چرکە...`);
 
       try {
-        const imageBase64 = captureSnapshotBase64();
+        const audioBase64 = await recordAudioClip(mediaStream, RECORD_DURATION_MS);
         const payload = {
-          type: "visual_alert",
+          type: "male_signal",
           reason,
-          score: Number(score.toFixed(2)),
-          imageBase64,
+          pitchHz,
+          durationSec: RECORD_DURATION_MS / 1000,
+          audioBase64,
           timestamp: Date.now(),
           status: "unread"
         };
 
         await postToFirebase(payload);
-        setStatus(`دۆخ: وێنە و نیشانە نێردران بۆ داتابەیس (${reason}) ✅`);
+        setStatus(`دۆخ: نیشانە و دەنگ (${RECORD_DURATION_MS / 1000} چرکە) نێردران ✅`);
       } catch (err) {
         setStatus(`هەڵە لە ناردن بۆ داتابەیس: ${err.message}`);
       } finally {
@@ -167,7 +263,7 @@
     }
 
     testBtn.addEventListener("click", async () => {
-      await triggerAlert("تاقیکردنەوەی دەستی", 1, true);
+      await triggerAlert("تاقیکردنەوەی دەستی", 125, true);
     });
 
     async function loop() {
@@ -175,22 +271,31 @@
 
       const now = performance.now();
 
+      if (analyser && audioContext && !isSending) {
+        const buffer = new Float32Array(analyser.fftSize);
+        analyser.getFloatTimeDomainData(buffer);
+        const pitch = estimatePitch(buffer, audioContext.sampleRate);
+        if (pitch >= 85 && pitch <= 180) {
+          await triggerAlert("دەنگی پیاو هەست پێکرا", pitch, false);
+        }
+      }
+
       if (
         model &&
         videoEl.readyState >= 2 &&
         !isDetecting &&
         !isSending &&
-        now - lastVisionCheck > 900
+        now - lastVisionCheck > 1000
       ) {
         lastVisionCheck = now;
         isDetecting = true;
         try {
           const predictions = await model.detect(videoEl);
-          const personPred = predictions.find(
+          const foundPerson = predictions.some(
             (p) => p.class === "person" && p.score >= 0.6
           );
-          if (personPred) {
-            await triggerAlert("کەسێک لە کامێرا بینرا", personPred.score, false);
+          if (foundPerson) {
+            await triggerAlert("کەسێک لە کامێرا بینرا", 0, false);
           }
         } catch (err) {
           setStatus("هەڵە لە پشکنینی کامێرا: " + err.message);
@@ -205,15 +310,11 @@
     startBtn.addEventListener("click", async () => {
       try {
         startBtn.disabled = true;
-        setStatus("دۆخ: داواکردنی مۆڵەتی کامێرا...");
+        setStatus("دۆخ: داواکردنی مۆڵەتی کامێرا و مایکرۆفۆن...");
 
         mediaStream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: "environment",
-            width: { ideal: 320 },
-            height: { ideal: 240 }
-          },
-          audio: false
+          video: { facingMode: "environment", width: { ideal: 240 }, height: { ideal: 180 } },
+          audio: { echoCancellation: true, noiseSuppression: true }
         });
 
         videoEl.srcObject = mediaStream;
@@ -224,9 +325,19 @@
           model = await cocoSsd.load({ base: "lite_mobilenet_v2" });
         }
 
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioContext = new AudioCtx();
+        if (audioContext.state === "suspended") {
+          await audioContext.resume();
+        }
+        const source = audioContext.createMediaStreamSource(mediaStream);
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        source.connect(analyser);
+
         isRunning = true;
         stopBtn.disabled = false;
-        setStatus("دۆخ: چالاکە و چاودێری کامێرا دەکات...");
+        setStatus("دۆخ: چالاکە و چاودێری دەکات...");
         rafId = requestAnimationFrame(loop);
       } catch (err) {
         startBtn.disabled = false;
@@ -241,6 +352,10 @@
       if (mediaStream) {
         mediaStream.getTracks().forEach((t) => t.stop());
         mediaStream = null;
+      }
+      if (audioContext) {
+        audioContext.close().catch(() => {});
+        audioContext = null;
       }
 
       startBtn.disabled = false;
