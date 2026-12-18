@@ -1,312 +1,316 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سیستەمی دووەم - کۆنترۆڵ و وەرگرتن</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      margin: 0;
-      padding: 20px;
-    }
-    .container {
-      max-width: 680px;
-      margin: auto;
-    }
-    .control-panel {
-      background: #1e293b;
-      border: 1px solid #334155;
-      padding: 18px;
-      border-radius: 14px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .ctrl-title {
-      font-size: 16px;
-      font-weight: 700;
-    }
-    .ctrl-sub {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: 4px;
-    }
-    .ctrl-btns {
-      display: flex;
-      gap: 8px;
-    }
-    button.cmd-start {
-      background: #10b981;
-      color: #fff;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 14px;
-    }
-    button.cmd-stop {
-      background: #ef4444;
-      color: #fff;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 14px;
-    }
-    .card {
-      background: #1e293b;
-      border-right: 5px solid #38bdf8;
-      padding: 16px;
-      border-radius: 12px;
-      margin-bottom: 14px;
-    }
-    .meta {
-      font-size: 13px;
-      color: #94a3b8;
-      margin-top: 6px;
-    }
-    .controls {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    button.play-btn {
-      background: #10b981;
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 13px;
-    }
-    a.dl-btn {
-      background: #334155;
-      color: #f8fafc;
-      text-decoration: none;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-    }
-    audio {
-      width: 100%;
-      margin-top: 10px;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>سیستەمی بەڕێوەبردنی مارکێت - سەرەکی</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap');
+
+        :root {
+            --bg-dark: #070b14;
+            --card-bg: rgba(17, 25, 40, 0.75);
+            --border-color: rgba(255, 255, 255, 0.12);
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazirmatn', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #0f172a, #050811);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+
+        .logo-area h1 {
+            font-size: 1.4rem;
+            color: var(--accent-cyan);
+        }
+
+        .db-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .db-status.offline {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 16px;
+            flex: 1;
+        }
+
+        @media (min-width: 768px) {
+            .grid-container {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+                gap: 20px;
+            }
+        }
+
+        .icon-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 25px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            user-select: none;
+        }
+
+        .icon-card:hover, .icon-card:active {
+            transform: translateY(-5px) scale(1.02);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 10px 25px rgba(6, 182, 212, 0.2);
+            background: rgba(30, 41, 59, 0.9);
+        }
+
+        .icon-card i {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+            color: var(--accent-blue);
+            transition: color 0.25s ease;
+        }
+
+        .icon-card:hover i {
+            color: var(--accent-cyan);
+        }
+
+        .icon-card span {
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        /* شاشەی ناوەوەی بەشەکان (Modal) */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #0f172a;
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 900px;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            background: rgba(30, 41, 59, 0.7);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.3rem;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-close {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 8px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .modal-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 30px;
+        }
+
+        .modal-body i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <div class="control-panel">
-      <div>
-        <div class="ctrl-title">کۆنترۆڵی سیستەمی یەکەم</div>
-        <div class="ctrl-sub" id="cmdStatus">فەرمانی ئێستا: نادیار</div>
-      </div>
-      <div class="ctrl-btns">
-        <button class="cmd-start" id="sendStartBtn">▶ Start</button>
-        <button class="cmd-stop" id="sendStopBtn">⏹ Stop</button>
-      </div>
+
+    <header>
+        <div class="logo-area">
+            <h1><i class="fa-solid fa-store"></i> سیستەمی مارکێت (سەرەکی)</h1>
+        </div>
+        <div id="dbStatus" class="db-status offline">
+            <i class="fa-solid fa-circle"></i> پەیوەندی بە Firebase...
+        </div>
+    </header>
+
+    <div class="grid-container" id="modulesGrid"></div>
+
+    <!-- پەنجەرەی بەتاڵ بۆ بەشەکان -->
+    <div class="modal-overlay" id="moduleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle"><i class="fa-solid fa-folder"></i> ناوی بەش</h2>
+                <button class="btn-close" onclick="closeModule()">داخستن ✖</button>
+            </div>
+            <div class="modal-body">
+                <i id="modalEmptyIcon" class="fa-solid fa-layer-group"></i>
+                <h3 style="color: #fff; margin-bottom: 10px;">ئەم بەشە بە بەتاڵی جێهێڵراوە</h3>
+                <p>دەتوانیت لە وەشانی داهاتوودا ناوەڕۆک و فۆرمەکانی ئەم بەشە لێرەدا دروست بکەیت.</p>
+                <p style="margin-top: 15px; font-size: 0.85rem; color: var(--accent-cyan);" id="modalDbPath"></p>
+            </div>
+        </div>
     </div>
 
-    <h2>نیشانە و دەنگە گەیشتووەکان</h2>
-    <div id="alertsList">چاوەڕوانی نیشانەی نوێ...</div>
-  </div>
+    <footer>
+        پەرەپێدراوە لەلایەن <strong>farzad developer</strong>
+    </footer>
 
-  <script>
-    const DB_URL = "https://test-fe3cc-default-rtdb.firebaseio.com";
-    const alertsList = document.getElementById("alertsList");
-    const cmdStatus = document.getElementById("cmdStatus");
-    const sendStartBtn = document.getElementById("sendStartBtn");
-    const sendStopBtn = document.getElementById("sendStopBtn");
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-    let seenKeys = new Set();
-    let isInitialLoad = true;
-    let activeAudio = null;
-    let activeBtn = null;
-    const blobUrlCache = new Map();
+        const firebaseConfig = {
+            databaseURL: "https://test-fe3cc-default-rtdb.firebaseio.com"
+        };
 
-    async function sendCommand(command) {
-      try {
-        cmdStatus.textContent = `ناردنی فەرمانی ${command}...`;
-        const res = await fetch(`${DB_URL}/control.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            command,
-            updatedAt: Date.now()
-          })
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // پشکنینی پەیوەندی داتابەیس
+        const statusEl = document.getElementById('dbStatus');
+        const connectedRef = ref(db, ".info/connected");
+        onValue(connectedRef, (snap) => {
+            if (snap.val() === true) {
+                statusEl.className = "db-status";
+                statusEl.innerHTML = '<i class="fa-solid fa-circle"></i> پەیوەستە بە داتابەیس';
+            } else {
+                statusEl.className = "db-status offline";
+                statusEl.innerHTML = '<i class="fa-solid fa-circle"></i> پەیوەندی پچڕاوە';
+            }
         });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        cmdStatus.textContent = `فەرمانی ئێستا: ${command === "start" ? "چالاک (Start)" : "وەستاو (Stop)"}`;
-      } catch (err) {
-        cmdStatus.textContent = `هەڵە لە ناردنی فەرمان: ${err.message}`;
-      }
-    }
 
-    sendStartBtn.addEventListener("click", () => sendCommand("start"));
-    sendStopBtn.addEventListener("click", () => sendCommand("stop"));
+        // لیستی ئایکۆنە داواکراوەکان
+        const modules = [
+            { id: 'sales', title: 'فرۆشتن', icon: 'fa-cart-shopping', color: '#10b981' },
+            { id: 'sales_return', title: 'گەڕانەوەی فرۆشتن', icon: 'fa-rotate-left', color: '#f59e0b' },
+            { id: 'purchase', title: 'کڕین', icon: 'fa-bag-shopping', color: '#3b82f6' },
+            { id: 'purchase_return', title: 'گەڕانەوەی کڕین', icon: 'fa-reply', color: '#ef4444' },
+            { id: 'warehouse', title: 'مخزن', icon: 'fa-warehouse', color: '#8b5cf6' },
+            { id: 'people', title: 'ناوی کەسەکان', icon: 'fa-users', color: '#06b6d4' },
+            { id: 'companies', title: 'ناوی شەریکەکان', icon: 'fa-building', color: '#14b8a6' },
+            { id: 'expenses', title: 'سەرف کردن', icon: 'fa-money-bill-wave', color: '#f43f5e' },
+            { id: 'payments', title: 'پارە واسڵ کردن', icon: 'fa-hand-holding-dollar', color: '#22c55e' },
+            { id: 'system_ops', title: 'رۆکاری سیستەم', icon: 'fa-gears', color: '#64748b' },
+            { id: 'reports', title: 'تەقریرو راپۆرت', icon: 'fa-file-invoice', color: '#0ea5e9' },
+            { id: 'money_transfer', title: 'گواستنەوەی پارە', icon: 'fa-money-bill-transfer', color: '#a855f7' },
+            { id: 'dashboard', title: 'داشبۆرد و حیسابات', icon: 'fa-chart-line', color: '#3b82f6' },
+            { id: 'inventory_audit', title: 'جەرد', icon: 'fa-clipboard-check', color: '#eab308' },
+            { id: 'settings', title: 'رێکخستن', icon: 'fa-sliders', color: '#94a3b8' },
+            { id: 'users_security', title: 'یوزەرو سکویرتی', icon: 'fa-shield-halved', color: '#ec4899' },
+            { id: 'profit_loss', title: 'قازانج و زەرەر', icon: 'fa-scale-balanced', color: '#10b981' },
+            { id: 'low_stock', title: 'کاڵای کەم بوو', icon: 'fa-box-open', color: '#f97316' },
+            { id: 'debt_alerts', title: 'ئاگاداری قەرز', icon: 'fa-bell', color: '#ef4444' },
+            { id: 'expired_damaged', title: 'بەسەرچوون و تێکچوون', icon: 'fa-triangle-exclamation', color: '#dc2626' }
+        ];
 
-    function dataUrlToBlobUrl(dataUrl, fallbackMime = "audio/webm") {
-      if (!dataUrl || typeof dataUrl !== "string") return "";
-      if (blobUrlCache.has(dataUrl)) return blobUrlCache.get(dataUrl);
+        const grid = document.getElementById('modulesGrid');
+        modules.forEach(mod => {
+            const card = document.createElement('div');
+            card.className = 'icon-card';
+            card.innerHTML = `
+                <i class="fa-solid ${mod.icon}" style="color: ${mod.color};"></i>
+                <span>${mod.title}</span>
+            `;
+            card.onclick = () => openModule(mod);
+            grid.appendChild(card);
+        });
 
-      try {
-        const parts = dataUrl.split(",");
-        if (parts.length < 2) return dataUrl;
+        window.openModule = (mod) => {
+            document.getElementById('modalTitle').innerHTML = `<i class="fa-solid ${mod.icon}" style="color: ${mod.color};"></i> ${mod.title}`;
+            document.getElementById('modalEmptyIcon').className = `fa-solid ${mod.icon}`;
+            document.getElementById('modalDbPath').textContent = `بەستراوەتەوە بە: /${mod.id}`;
+            document.getElementById('moduleModal').classList.add('active');
+        };
 
-        const mimeMatch = parts[0].match(/data:(.*?);base64/);
-        const mime = (mimeMatch && mimeMatch[1]) || fallbackMime;
-        const binary = atob(parts[1]);
-        const len = binary.length;
-        const bytes = new Uint8Array(len);
-
-        for (let i = 0; i < len; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
-
-        const blob = new Blob([bytes], { type: mime });
-        const url = URL.createObjectURL(blob);
-        blobUrlCache.set(dataUrl, url);
-        return url;
-      } catch {
-        return dataUrl;
-      }
-    }
-
-    function togglePlay(url, btn) {
-      if (!url) return;
-
-      if (activeAudio && activeBtn === btn) {
-        if (!activeAudio.paused) {
-          activeAudio.pause();
-          btn.textContent = "▶ لێدان";
-        } else {
-          activeAudio.play().catch(() => {});
-          btn.textContent = "⏸ وەستان";
-        }
-        return;
-      }
-
-      if (activeAudio) {
-        activeAudio.pause();
-        if (activeBtn) activeBtn.textContent = "▶ لێدان";
-      }
-
-      const audio = new Audio(url);
-      activeAudio = audio;
-      activeBtn = btn;
-      btn.textContent = "⏸ وەستان";
-
-      audio.play().catch((err) => {
-        console.error("Play error:", err);
-        btn.textContent = "▶ لێدان";
-      });
-
-      audio.onended = () => {
-        btn.textContent = "▶ لێدان";
-      };
-    }
-
-    function renderAlerts(data) {
-      if (!data) {
-        alertsList.innerHTML = "<p>هیچ نیشانەیەک نییە.</p>";
-        return;
-      }
-
-      const entries = Object.entries(data).sort((a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0));
-      alertsList.innerHTML = "";
-
-      for (const [key, item] of entries) {
-        if (!seenKeys.has(key)) {
-          seenKeys.add(key);
-          if (!isInitialLoad) {
-            const beep = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA");
-            beep.play().catch(() => {});
-          }
-        }
-
-        const dateStr = item.timestamp ? new Date(item.timestamp).toLocaleString("ku-IQ") : "";
-        const audioUrl = item.audioBase64 ? dataUrlToBlobUrl(item.audioBase64, item.mimeType || "audio/webm") : "";
-        const ext = (item.mimeType || "").includes("mp4") ? "mp4" : "webm";
-
-        const card = document.createElement("div");
-        card.className = "card";
-
-        const titleEl = document.createElement("div");
-        titleEl.innerHTML = `<strong>هۆکار:</strong> ${item.reason || "نیشانە"}`;
-
-        const metaEl = document.createElement("div");
-        metaEl.className = "meta";
-        metaEl.textContent = `کات: ${dateStr}${item.durationSec ? ` | ماوە: ${item.durationSec} چرکە` : ""}${item.pitchHz ? ` | فرێکوێنسی: ${item.pitchHz} Hz` : ""}`;
-
-        card.appendChild(titleEl);
-        card.appendChild(metaEl);
-
-        if (audioUrl) {
-          const controlsDiv = document.createElement("div");
-          controlsDiv.className = "controls";
-
-          const playBtn = document.createElement("button");
-          playBtn.className = "play-btn";
-          playBtn.textContent = "▶ لێدان";
-          playBtn.addEventListener("click", () => togglePlay(audioUrl, playBtn));
-
-          const dlLink = document.createElement("a");
-          dlLink.className = "dl-btn";
-          dlLink.href = audioUrl;
-          dlLink.download = `recording_${key}.${ext}`;
-          dlLink.textContent = "⬇ داونلۆد";
-
-          controlsDiv.appendChild(playBtn);
-          controlsDiv.appendChild(dlLink);
-          card.appendChild(controlsDiv);
-
-          const player = document.createElement("audio");
-          player.controls = true;
-          player.preload = "metadata";
-          player.src = audioUrl;
-          card.appendChild(player);
-        }
-
-        alertsList.appendChild(card);
-      }
-
-      isInitialLoad = false;
-    }
-
-    async function pollControlStatus() {
-      try {
-        const res = await fetch(`${DB_URL}/control.json`);
-        const data = await res.json();
-        if (data && data.command) {
-          cmdStatus.textContent = `فەرمانی ئێستا: ${data.command === "start" ? "چالاک (Start)" : "وەستاو (Stop)"}`;
-        }
-      } catch {}
-    }
-
-    async function pollAlerts() {
-      try {
-        const res = await fetch(`${DB_URL}/alerts.json`);
-        const data = await res.json();
-        renderAlerts(data);
-      } catch (e) {
-        console.error("هەڵە لە وەرگرتنی داتا:", e);
-      }
-      setTimeout(pollAlerts, 3000);
-    }
-
-    pollControlStatus();
-    pollAlerts();
-  </script>
+        window.closeModule = () => {
+            document.getElementById('moduleModal').classList.remove('active');
+        };
+    </script>
 </body>
 </html>
