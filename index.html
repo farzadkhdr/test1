@@ -311,6 +311,13 @@
         window.closeModule = () => {
             document.getElementById('moduleModal').classList.remove('active');
         };
+
+        // داخستنی مۆداڵ بە کلیلی Esc
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModule();
+            }
+        });
     </script>
 </body>
 </html>
