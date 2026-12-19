@@ -137,6 +137,7 @@
             line-height: 1.4;
         }
 
+        /* ============ مۆداڵی پر بە شاشە ============ */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -146,7 +147,7 @@
             justify-content: center;
             align-items: center;
             z-index: 1000;
-            padding: 20px;
+            padding: 0;
         }
 
         .modal-overlay.active {
@@ -156,10 +157,11 @@
         .modal-content {
             background: #0f172a;
             border: 1px solid var(--border-color);
-            border-radius: 24px;
+            border-radius: 0;
             width: 100%;
-            max-width: 900px;
-            height: 80vh;
+            max-width: 100vw;
+            height: 100vh;
+            max-height: 100vh;
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -167,12 +169,13 @@
         }
 
         .modal-header {
-            padding: 20px 25px;
+            padding: 12px 20px;
             background: rgba(30, 41, 59, 0.7);
             border-bottom: 1px solid var(--border-color);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-shrink: 0;
         }
 
         .modal-header h2 {
@@ -204,12 +207,21 @@
             text-align: center;
             padding: 30px;
             overflow: hidden;
+            min-height: 0;
         }
 
         .modal-body i {
             font-size: 4rem;
             margin-bottom: 20px;
             opacity: 0.3;
+        }
+
+        .modal-body.has-content {
+            justify-content: flex-start;
+            align-items: stretch;
+            padding: 0;
+            color: var(--text-main);
+            text-align: right;
         }
 
         footer {
@@ -226,6 +238,7 @@
             height: 100%;
             width: 100%;
             padding: 0;
+            min-height: 0;
         }
 
         .warehouse-toolbar {
@@ -235,6 +248,7 @@
             border-bottom: 1px solid var(--border-color);
             flex-wrap: wrap;
             align-items: center;
+            flex-shrink: 0;
         }
 
         .search-box {
@@ -293,6 +307,7 @@
             grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
             gap: 14px;
             align-content: start;
+            min-height: 0;
         }
 
         .product-card {
@@ -552,6 +567,7 @@
             width: 100%;
             padding: 0;
             text-align: right;
+            min-height: 0;
         }
 
         .sales-toolbar {
@@ -561,6 +577,7 @@
             border-bottom: 1px solid var(--border-color);
             flex-wrap: wrap;
             align-items: center;
+            flex-shrink: 0;
         }
 
         .sales-grid {
@@ -571,6 +588,7 @@
             grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
             gap: 12px;
             align-content: start;
+            min-height: 0;
         }
 
         .sale-product-card {
@@ -637,6 +655,7 @@
             background: rgba(15, 23, 42, 0.6);
             max-height: 45%;
             overflow-y: auto;
+            flex-shrink: 0;
         }
 
         .sale-cart h4 {
@@ -763,6 +782,7 @@
             gap: 8px;
             padding: 10px 20px 0;
             border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
         }
 
         .sales-tab {
@@ -789,6 +809,7 @@
             padding: 15px 20px;
             display: none;
             flex-direction: column;
+            min-height: 0;
         }
 
         .sales-tab-content.active {
@@ -893,14 +914,6 @@
             display: none;
         }
 
-        .modal-body.has-content {
-            justify-content: flex-start;
-            align-items: stretch;
-            padding: 0;
-            color: var(--text-main);
-            text-align: right;
-        }
-
         /* ============ بەشی داشبۆرد ============ */
         .dashboard-container {
             display: flex;
@@ -910,6 +923,7 @@
             padding: 0;
             text-align: right;
             overflow-y: auto;
+            min-height: 0;
         }
 
         .dashboard-content {
@@ -1467,7 +1481,7 @@
                             <input type="text" id="invoiceSearch" placeholder="گەڕان بەدوای فاکتور..." autocomplete="off">
                         </div>
                     </div>
-                    <div id="invoicesList" style="flex:1; overflow-y:auto;"></div>
+                    <div id="invoicesList" style="flex:1; overflow-y:auto; min-height:0;"></div>
                 </div>
             `;
 
@@ -2133,6 +2147,25 @@
                 </div>
             `;
         }
+
+        // ============ داخستن بە ESC ============
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                // ئەگەر فۆرمی کاڵا کراوەتەوە، ئەوە داخە
+                const productForm = document.getElementById('productFormOverlay');
+                if (productForm && productForm.classList.contains('active')) {
+                    closeProductForm();
+                    return;
+                }
+
+                // ئەگەر مۆداڵی بەش کراوەتەوە، ئەوە داخە
+                const moduleModal = document.getElementById('moduleModal');
+                if (moduleModal && moduleModal.classList.contains('active')) {
+                    closeModule();
+                    return;
+                }
+            }
+        });
     </script>
 </body>
 </html>
