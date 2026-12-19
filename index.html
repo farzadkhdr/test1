@@ -238,7 +238,6 @@
         });
 
         let products = {}, peopleList = {}, companiesList = {}, currentImageBase64 = '', settingsData = {};
-        let expensesList = {}, paymentsList = {}, srList = {}, prList = {}, expiredList = {}, usersList = {};
 
         function escapeHtml(str) {
             return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
@@ -247,10 +246,6 @@
             const t = document.getElementById('toast');
             t.textContent = msg; t.classList.add('show');
             setTimeout(() => t.classList.remove('show'), 2500);
-        }
-        function nowStr() {
-            const now = new Date();
-            return now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
         }
 
         window.openModule = (mod) => {
@@ -298,7 +293,8 @@
             renderProducts();
         }
         function renderProducts() {
-            const list = document.getElementById('warehouseList'); if (!list) return;
+            const list = document.getElementById('warehouseList');
+            if (!list) return;
             const search = (document.getElementById('warehouseSearch')?.value || '').trim().toLowerCase();
             const entries = Object.entries(products).filter(([id, p]) => !search || (p.name||'').toLowerCase().includes(search) || (p.barcode||'').toLowerCase().includes(search));
             if (entries.length === 0) { list.innerHTML = `<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>هیچ کاڵایەک نییە</p></div>`; return; }
@@ -455,6 +451,7 @@
         window.deleteCompanies = (id) => { if (!confirm('دڵنیایت؟')) return; remove(ref(db, 'companies/' + id)).then(() => showToast('سڕایەوە')); };
 
         // ============ سەرفکردن ============
+        window.expensesList = {};
         function initExpenses(body) {
             body.innerHTML = `<div class="section-container">
                 <div class="section-toolbar">
@@ -469,7 +466,7 @@
         function renderExpenses() {
             const list = document.getElementById('expensesList'); if (!list) return;
             const search = (document.getElementById('expensesSearch')?.value || '').trim().toLowerCase();
-            const entries = Object.entries(expensesList).filter(([id, e]) => !search || (e.title||'').toLowerCase().includes(search));
+            const entries = Object.entries(window.expensesList || {}).filter(([id, e]) => !search || (e.title||'').toLowerCase().includes(search));
             if (entries.length === 0) { list.innerHTML = `<div class="empty-state"><i class="fa-solid fa-money-bill-wave"></i><p>هیچ سەرفێک نییە</p></div>`; return; }
             list.innerHTML = entries.map(([id, e]) => `
                 <div class="item-card">
@@ -480,11 +477,14 @@
         window.openExpenseForm = () => {
             const title = prompt('ناوی سەرف:'); if (!title) return;
             const amount = parseFloat(prompt('بڕی پارە:') || '0') || 0;
-            push(ref(db, 'expenses'), { title, amount, date: nowStr(), timestamp: Date.now() }).then(() => showToast('زیادکرا'));
+            const now = new Date();
+            const date = now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+            push(ref(db, 'expenses'), { title, amount, date, timestamp: Date.now() }).then(() => showToast('زیادکرا'));
         };
         window.deleteExpense = (id) => { if (!confirm('دڵنیایت؟')) return; remove(ref(db, 'expenses/' + id)).then(() => showToast('سڕایەوە')); };
 
         // ============ پارەی واسڵکردن ============
+        window.paymentsList = {};
         function initPayments(body) {
             body.innerHTML = `<div class="section-container">
                 <div class="section-toolbar">
@@ -499,7 +499,7 @@
         function renderPayments() {
             const list = document.getElementById('paymentsList'); if (!list) return;
             const search = (document.getElementById('paymentsSearch')?.value || '').trim().toLowerCase();
-            const entries = Object.entries(paymentsList).filter(([id, p]) => !search || (p.name||'').toLowerCase().includes(search));
+            const entries = Object.entries(window.paymentsList || {}).filter(([id, p]) => !search || (p.name||'').toLowerCase().includes(search));
             if (entries.length === 0) { list.innerHTML = `<div class="empty-state"><i class="fa-solid fa-hand-holding-dollar"></i><p>هیچ پارەیەک نییە</p></div>`; return; }
             list.innerHTML = entries.map(([id, p]) => `
                 <div class="item-card">
@@ -510,12 +510,15 @@
         window.openPaymentForm = () => {
             const name = prompt('ناوی کەس/شەریکە:'); if (!name) return;
             const amount = parseFloat(prompt('بڕی پارە:') || '0') || 0;
-            push(ref(db, 'payments'), { name, amount, date: nowStr(), timestamp: Date.now() }).then(() => showToast('زیادکرا'));
+            const now = new Date();
+            const date = now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+            push(ref(db, 'payments'), { name, amount, date, timestamp: Date.now() }).then(() => showToast('زیادکرا'));
         };
         window.deletePayment = (id) => { if (!confirm('دڵنیایت؟')) return; remove(ref(db, 'payments/' + id)).then(() => showToast('سڕایەوە')); };
 
         // ============ کڕین ============
-        let purchaseCart = [], purchaseSelectedSupplier = { type:'', id:'', name:'', debt:0 };
+        window.purchaseCart = [];
+        window.purchaseSelectedSupplier = { type:'', id:'', name:'', debt:0 };
         function initPurchase(body) {
             body.innerHTML = `<div class="section-container">
                 <div class="sales-tabs">
@@ -546,7 +549,8 @@
                     <div id="purchaseInvoicesList" style="flex:1; overflow-y:auto;"></div>
                 </div>
             </div>`;
-            purchaseCart = []; purchaseSelectedSupplier = { type:'', id:'', name:'', debt:0 };
+            window.purchaseCart = [];
+            window.purchaseSelectedSupplier = { type:'', id:'', name:'', debt:0 };
             body.querySelectorAll('.sales-tab').forEach(tab => {
                 tab.addEventListener('click', () => {
                     body.querySelectorAll('.sales-tab').forEach(t => t.classList.remove('active'));
@@ -576,30 +580,30 @@
         }
         window.addToPurchaseCart = (productId) => {
             const p = products[productId]; if (!p) return;
-            const existing = purchaseCart.find(c => c.id === productId);
+            const existing = window.purchaseCart.find(c => c.id === productId);
             if (existing) existing.qty += 1;
-            else purchaseCart.push({ id: productId, name: p.name, price: p.priceBuy || 0, qty: 1 });
+            else window.purchaseCart.push({ id: productId, name: p.name, price: p.priceBuy || 0, qty: 1 });
             renderPurchaseCart();
         };
         function renderPurchaseCart() {
             const items = document.getElementById('purchaseCartItems'); if (!items) return;
-            if (purchaseCart.length === 0) { items.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:0.85rem; padding:10px;">سەبەتە بەتاڵە</div>`; document.getElementById('purchaseTotal').textContent = '0'; return; }
-            items.innerHTML = purchaseCart.map((item, idx) => `
+            if (window.purchaseCart.length === 0) { items.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:0.85rem; padding:10px;">سەبەتە بەتاڵە</div>`; document.getElementById('purchaseTotal').textContent = '0'; return; }
+            items.innerHTML = window.purchaseCart.map((item, idx) => `
                 <div class="cart-item">
                     <span class="name">${escapeHtml(item.name)}</span>
                     <div class="qty-controls"><button onclick="changePurchaseQty(${idx}, -1)">−</button><span>${item.qty}</span><button onclick="changePurchaseQty(${idx}, 1)">+</button></div>
                     <span class="subtotal">${(item.price*item.qty).toFixed(2)}</span>
                     <button class="remove" onclick="removePurchaseItem(${idx})"><i class="fa-solid fa-times"></i></button>
                 </div>`).join('');
-            document.getElementById('purchaseTotal').textContent = purchaseCart.reduce((s,i)=>s+i.price*i.qty,0).toFixed(2);
+            document.getElementById('purchaseTotal').textContent = window.purchaseCart.reduce((s,i)=>s+i.price*i.qty,0).toFixed(2);
         }
-        window.changePurchaseQty = (idx, d) => { if (!purchaseCart[idx]) return; purchaseCart[idx].qty += d; if (purchaseCart[idx].qty <= 0) purchaseCart.splice(idx,1); renderPurchaseCart(); };
-        window.removePurchaseItem = (idx) => { purchaseCart.splice(idx,1); renderPurchaseCart(); };
+        window.changePurchaseQty = (idx, d) => { if (!window.purchaseCart[idx]) return; window.purchaseCart[idx].qty += d; if (window.purchaseCart[idx].qty <= 0) window.purchaseCart.splice(idx,1); renderPurchaseCart(); };
+        window.removePurchaseItem = (idx) => { window.purchaseCart.splice(idx,1); renderPurchaseCart(); };
         function renderPurchaseSupplierSuggestions() {
             const type = document.getElementById('purchaseSupplierType')?.value || '';
             const search = (document.getElementById('purchaseSupplierSearch')?.value || '').trim().toLowerCase();
             const sugg = document.getElementById('purchaseSupplierSuggestions'); if (!sugg) return;
-            if (!type) { sugg.innerHTML = ''; purchaseSelectedSupplier = { type:'', id:'', name:'', debt:0 }; return; }
+            if (!type) { sugg.innerHTML = ''; window.purchaseSelectedSupplier = { type:'', id:'', name:'', debt:0 }; return; }
             const list = type === 'people' ? peopleList : companiesList;
             const entries = Object.entries(list).filter(([id, c]) => !search || (c.name||'').toLowerCase().includes(search)).slice(0,8);
             sugg.innerHTML = entries.map(([id, c]) => {
@@ -613,19 +617,19 @@
         window.selectPurchaseSupplier = (type, id) => {
             const list = type === 'people' ? peopleList : companiesList;
             const c = list[id]; if (!c) return;
-            purchaseSelectedSupplier = { type, id, name: c.name||'', debt: parseFloat(c.debt||0) };
+            window.purchaseSelectedSupplier = { type, id, name: c.name||'', debt: parseFloat(c.debt||0) };
             document.getElementById('purchaseSupplierType').value = type;
             document.getElementById('purchaseSupplierSearch').value = c.name||'';
             renderPurchaseSupplierSuggestions();
         };
         window.addPurchaseInvoice = () => {
-            if (purchaseCart.length === 0) { showToast('سەبەتە بەتاڵە'); return; }
-            const total = purchaseCart.reduce((s,i)=>s+i.price*i.qty,0);
+            if (window.purchaseCart.length === 0) { showToast('سەبەتە بەتاڵە'); return; }
+            const total = window.purchaseCart.reduce((s,i)=>s+i.price*i.qty,0);
             const paid = parseFloat(document.getElementById('purchasePaid').value) || 0;
             const remaining = total - paid;
             const supplierType = document.getElementById('purchaseSupplierType').value;
             const supplierName = document.getElementById('purchaseSupplierSearch').value.trim();
-            const supplierId = purchaseSelectedSupplier.id;
+            const supplierId = window.purchaseSelectedSupplier.id;
             let debtBefore = 0;
             if (supplierType && supplierId) {
                 const list = supplierType === 'people' ? peopleList : companiesList;
@@ -633,18 +637,20 @@
                 if (c) debtBefore = parseFloat(c.debt||0);
             }
             const code = 'PUR-' + Date.now().toString().slice(-8);
-            const data = { code, date: nowStr(), timestamp: Date.now(), items: purchaseCart.map(i => ({ name:i.name, price:i.price, qty:i.qty })), total, paid, remaining, supplierType: supplierType || 'نەناسراو', supplierId: supplierId || '', supplierName: supplierName || 'دابینکەری نەناسراو', debtBefore, debtAfter: debtBefore + (remaining > 0 ? remaining : 0) };
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+            const data = { code, date: dateStr, timestamp: Date.now(), items: window.purchaseCart.map(i => ({ name:i.name, price:i.price, qty:i.qty })), total, paid, remaining, supplierType: supplierType || 'نەناسراو', supplierId: supplierId || '', supplierName: supplierName || 'دابینکەری نەناسراو', debtBefore, debtAfter: debtBefore + (remaining > 0 ? remaining : 0) };
             push(ref(db, 'purchase/invoices'), data).then(() => {
                 if (supplierType && supplierId && remaining > 0) {
                     const path = (supplierType === 'people' ? 'people/' : 'companies/') + supplierId;
                     update(ref(db, path), { debt: debtBefore + remaining });
                 }
-                purchaseCart.forEach(item => {
+                window.purchaseCart.forEach(item => {
                     const p = products[item.id]; if (!p) return;
                     const newQty = (parseFloat(p.qtyMain)||0) + item.qty;
                     update(ref(db, 'warehouse/products/' + item.id), { qtyMain: newQty });
                 });
-                purchaseCart = [];
+                window.purchaseCart = [];
                 renderPurchaseCart();
                 document.getElementById('purchasePaid').value = '';
                 showToast('فاکتوری کڕین دروستکرا: ' + code);
@@ -667,6 +673,7 @@
         window.deletePurchaseInvoice = (id) => { if (!confirm('دڵنیایت؟')) return; remove(ref(db, 'purchase/invoices/' + id)).then(() => showToast('سڕایەوە')); };
 
         // ============ گەڕانەوەی فرۆشتن ============
+        window.srList = {};
         function initSalesReturn(body) {
             body.innerHTML = `<div class="section-container">
                 <div class="section-toolbar">
@@ -681,7 +688,7 @@
         function renderSalesReturns() {
             const list = document.getElementById('srList'); if (!list) return;
             const search = (document.getElementById('srSearch')?.value || '').trim().toLowerCase();
-            const entries = Object.entries(srList).filter(([id, r]) => !search || (r.code||'').toLowerCase().includes(search) || (r.customerName||'').toLowerCase().includes(search));
+            const entries = Object.entries(window.srList || {}).filter(([id, r]) => !search || (r.code||'').toLowerCase().includes(search) || (r.customerName||'').toLowerCase().includes(search));
             if (entries.length === 0) { list.innerHTML = `<div class="empty-state"><i class="fa-solid fa-rotate-left"></i><p>هیچ گەڕانەوەیەک نییە</p></div>`; return; }
             list.innerHTML = entries.map(([id, r]) => `
                 <div class="item-card">
@@ -693,14 +700,17 @@
             const code = prompt('کۆدی فاکتوری فرۆشتن:'); if (!code) return;
             const amount = parseFloat(prompt('بڕی پارەی گەڕانەوە:') || '0') || 0;
             const customerName = prompt('ناوی کڕیار:') || 'نەناسراو';
-            push(ref(db, 'sales_returns'), { code, amount, customerName, date: nowStr(), timestamp: Date.now() }).then(() => {
-                push(ref(db, 'payments'), { name: 'گەڕانەوەی فرۆشتن: ' + customerName, amount: -amount, date: nowStr(), timestamp: Date.now() });
+            const now = new Date();
+            const date = now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+            push(ref(db, 'sales_returns'), { code, amount, customerName, date, timestamp: Date.now() }).then(() => {
+                push(ref(db, 'payments'), { name: 'گەڕانەوەی فرۆشتن: ' + customerName, amount: -amount, date, timestamp: Date.now() });
                 showToast('گەڕانەوە تۆمارکرا');
             });
         };
         window.deleteSalesReturn = (id) => { if (!confirm('دڵنیایت؟')) return; remove(ref(db, 'sales_returns/' + id)).then(() => showToast('سڕایەوە')); };
 
         // ============ گەڕانەوەی کڕین ============
+        window.prList = {};
         function initPurchaseReturn(body) {
             body.innerHTML = `<div class="section-container">
                 <div class="section-toolbar">
@@ -715,7 +725,7 @@
         function renderPurchaseReturns() {
             const list = document.getElementById('prList'); if (!list) return;
             const search = (document.getElementById('prSearch')?.value || '').trim().toLowerCase();
-            const entries = Object.entries(prList).filter(([id, r]) => !search || (r.code||'').toLowerCase().includes(search) || (r.supplierName||'').toLowerCase().includes(search));
+            const entries = Object.entries(window.prList || {}).filter(([id, r]) => !search || (r.code||'').toLowerCase().includes(search) || (r.supplierName||'').toLowerCase().includes(search));
             if (entries.length === 0) { list.innerHTML = `<div class="empty-state"><i class="fa-solid fa-reply"></i><p>هیچ گەڕانەوەیەک نییە</p></div>`; return; }
             list.innerHTML = entries.map(([id, r]) => `
                 <div class="item-card">
@@ -727,15 +737,18 @@
             const code = prompt('کۆدی فاکتوری کڕین:'); if (!code) return;
             const amount = parseFloat(prompt('بڕی پارەی گەڕانەوە:') || '0') || 0;
             const supplierName = prompt('ناوی دابینکەر:') || 'نەناسراو';
-            push(ref(db, 'purchase_returns'), { code, amount, supplierName, date: nowStr(), timestamp: Date.now() }).then(() => {
-                push(ref(db, 'payments'), { name: 'گەڕانەوەی کڕین: ' + supplierName, amount: amount, date: nowStr(), timestamp: Date.now() });
+            const now = new Date();
+            const date = now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+            push(ref(db, 'purchase_returns'), { code, amount, supplierName, date, timestamp: Date.now() }).then(() => {
+                push(ref(db, 'payments'), { name: 'گەڕانەوەی کڕین: ' + supplierName, amount: amount, date, timestamp: Date.now() });
                 showToast('گەڕانەوە تۆمارکرا');
             });
         };
         window.deletePurchaseReturn = (id) => { if (!confirm('دڵنیایت؟')) return; remove(ref(db, 'purchase_returns/' + id)).then(() => showToast('سڕایەوە')); };
 
         // ============ فرۆشتن ============
-        let salesCart = [], selectedCustomer = { type:'', id:'', name:'', debt:0 };
+        window.salesCart = [];
+        window.selectedCustomer = { type:'', id:'', name:'', debt:0 };
         function initSales(body) {
             body.innerHTML = `<div class="section-container">
                 <div class="sales-tabs">
@@ -770,7 +783,8 @@
                     <div id="invoicesList" style="flex:1; overflow-y:auto;"></div>
                 </div>
             </div>`;
-            salesCart = []; selectedCustomer = { type:'', id:'', name:'', debt:0 };
+            window.salesCart = [];
+            window.selectedCustomer = { type:'', id:'', name:'', debt:0 };
             body.querySelectorAll('.sales-tab').forEach(tab => {
                 tab.addEventListener('click', () => {
                     body.querySelectorAll('.sales-tab').forEach(t => t.classList.remove('active'));
@@ -810,26 +824,26 @@
         }
         window.addToCart = (productId) => {
             const p = products[productId]; if (!p) return;
-            const existing = salesCart.find(c => c.id === productId);
+            const existing = window.salesCart.find(c => c.id === productId);
             if (existing) existing.qty += 1;
-            else salesCart.push({ id: productId, name: p.name, price: p.priceSell || 0, qty: 1, image: p.image || '' });
+            else window.salesCart.push({ id: productId, name: p.name, price: p.priceSell || 0, qty: 1, image: p.image || '' });
             renderCart();
             document.getElementById('salesBarcodeInput')?.focus();
         };
         function renderCart() {
             const items = document.getElementById('cartItems'); if (!items) return;
-            if (salesCart.length === 0) { items.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:0.85rem; padding:10px;">سەبەتە بەتاڵە</div>`; document.getElementById('cartTotal').textContent = '0'; return; }
-            items.innerHTML = salesCart.map((item, idx) => `
+            if (window.salesCart.length === 0) { items.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:0.85rem; padding:10px;">سەبەتە بەتاڵە</div>`; document.getElementById('cartTotal').textContent = '0'; return; }
+            items.innerHTML = window.salesCart.map((item, idx) => `
                 <div class="cart-item">
                     <span class="name">${escapeHtml(item.name)}</span>
                     <div class="qty-controls"><button onclick="changeCartQty(${idx}, -1)">−</button><span>${item.qty}</span><button onclick="changeCartQty(${idx}, 1)">+</button></div>
                     <span class="subtotal">${(item.price*item.qty).toFixed(2)}</span>
                     <button class="remove" onclick="removeCartItem(${idx})"><i class="fa-solid fa-times"></i></button>
                 </div>`).join('');
-            document.getElementById('cartTotal').textContent = salesCart.reduce((s,i)=>s+i.price*i.qty,0).toFixed(2);
+            document.getElementById('cartTotal').textContent = window.salesCart.reduce((s,i)=>s+i.price*i.qty,0).toFixed(2);
         }
-        window.changeCartQty = (idx, d) => { if (!salesCart[idx]) return; salesCart[idx].qty += d; if (salesCart[idx].qty <= 0) salesCart.splice(idx,1); renderCart(); };
-        window.removeCartItem = (idx) => { salesCart.splice(idx,1); renderCart(); };
+        window.changeCartQty = (idx, d) => { if (!window.salesCart[idx]) return; window.salesCart[idx].qty += d; if (window.salesCart[idx].qty <= 0) window.salesCart.splice(idx,1); renderCart(); };
+        window.removeCartItem = (idx) => { window.salesCart.splice(idx,1); renderCart(); };
         function renderCustomerSuggestions() {
             const type = document.getElementById('customerType')?.value || '';
             const search = (document.getElementById('customerSearch')?.value || '').trim().toLowerCase();
@@ -846,8 +860,8 @@
                     <span class="debt-status ${debt>0?'debtor':'clean'}">${debt>0?'قەرزدار: '+debt.toFixed(2):'پاک'}</span>
                 </div>`;
             }).join('');
-            if (selectedCustomer.type === type && selectedCustomer.id) {
-                const c = list[selectedCustomer.id];
+            if (window.selectedCustomer.type === type && window.selectedCustomer.id) {
+                const c = list[window.selectedCustomer.id];
                 if (c) {
                     const debt = parseFloat(c.debt||0);
                     status.style.display = 'inline-block';
@@ -859,20 +873,20 @@
         window.selectCustomer = (type, id) => {
             const list = type === 'people' ? peopleList : companiesList;
             const c = list[id]; if (!c) return;
-            selectedCustomer = { type, id, name: c.name||'', debt: parseFloat(c.debt||0) };
+            window.selectedCustomer = { type, id, name: c.name||'', debt: parseFloat(c.debt||0) };
             document.getElementById('customerType').value = type;
             document.getElementById('customerSearch').value = c.name||'';
             renderCustomerSuggestions();
             document.getElementById('salesBarcodeInput')?.focus();
         };
         window.addInvoice = () => {
-            if (salesCart.length === 0) { showToast('سەبەتە بەتاڵە'); return; }
-            const total = salesCart.reduce((s,i)=>s+i.price*i.qty,0);
+            if (window.salesCart.length === 0) { showToast('سەبەتە بەتاڵە'); return; }
+            const total = window.salesCart.reduce((s,i)=>s+i.price*i.qty,0);
             const paid = parseFloat(document.getElementById('paidAmount').value) || 0;
             const remaining = total - paid;
             const customerType = document.getElementById('customerType').value;
             const customerName = document.getElementById('customerSearch').value.trim();
-            const customerId = selectedCustomer.id;
+            const customerId = window.selectedCustomer.id;
             let debtBefore = 0;
             if (customerType && customerId) {
                 const list = customerType === 'people' ? peopleList : companiesList;
@@ -880,18 +894,20 @@
                 if (c) debtBefore = parseFloat(c.debt||0);
             }
             const code = 'INV-' + Date.now().toString().slice(-8);
-            const data = { code, date: nowStr(), timestamp: Date.now(), items: salesCart.map(i => ({ name:i.name, price:i.price, qty:i.qty })), total, paid, remaining, customerType: customerType || 'نەناسراو', customerId: customerId || '', customerName: customerName || 'کڕیاری نەناسراو', debtBefore, debtAfter: debtBefore + (remaining > 0 ? remaining : 0) };
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+            const data = { code, date: dateStr, timestamp: Date.now(), items: window.salesCart.map(i => ({ name:i.name, price:i.price, qty:i.qty })), total, paid, remaining, customerType: customerType || 'نەناسراو', customerId: customerId || '', customerName: customerName || 'کڕیاری نەناسراو', debtBefore, debtAfter: debtBefore + (remaining > 0 ? remaining : 0) };
             push(ref(db, 'sales/invoices'), data).then(() => {
                 if (customerType && customerId && remaining > 0) {
                     const path = (customerType === 'people' ? 'people/' : 'companies/') + customerId;
                     update(ref(db, path), { debt: debtBefore + remaining });
                 }
-                salesCart.forEach(item => {
+                window.salesCart.forEach(item => {
                     const p = products[item.id]; if (!p) return;
                     const newQty = Math.max(0, (parseFloat(p.qtyMain)||0) - item.qty);
                     update(ref(db, 'warehouse/products/' + item.id), { qtyMain: newQty });
                 });
-                salesCart = [];
+                window.salesCart = [];
                 renderCart();
                 document.getElementById('paidAmount').value = '';
                 showToast('فاکتور دروستکرا: ' + code);
@@ -941,6 +957,7 @@
         }
 
         // ============ بەسەرچوون و تێکچوون ============
+        window.expiredList = {};
         function initExpired(body) {
             body.innerHTML = `<div class="section-container">
                 <div class="section-toolbar">
@@ -955,7 +972,7 @@
         function renderExpired() {
             const list = document.getElementById('expiredList'); if (!list) return;
             const search = (document.getElementById('expiredSearch')?.value || '').trim().toLowerCase();
-            const entries = Object.entries(expiredList).filter(([id, e]) => !search || (e.name||'').toLowerCase().includes(search));
+            const entries = Object.entries(window.expiredList || {}).filter(([id, e]) => !search || (e.name||'').toLowerCase().includes(search));
             if (entries.length === 0) { list.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><p>هیچ کاڵایەک نییە</p></div>`; return; }
             list.innerHTML = entries.map(([id, e]) => {
                 const val = (parseFloat(e.qty)||0) * (parseFloat(e.priceBuy)||0);
@@ -966,7 +983,9 @@
             const name = prompt('ناوی کاڵا:'); if (!name) return;
             const qty = parseFloat(prompt('بڕ:') || '0') || 0;
             const priceBuy = parseFloat(prompt('نرخی کڕین:') || '0') || 0;
-            push(ref(db, 'warehouse/expired_damaged'), { name, qty, priceBuy, date: nowStr(), timestamp: Date.now() }).then(() => showToast('تۆمارکرا'));
+            const now = new Date();
+            const date = now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+            push(ref(db, 'warehouse/expired_damaged'), { name, qty, priceBuy, date, timestamp: Date.now() }).then(() => showToast('تۆمارکرا'));
         };
         window.deleteExpired = (id) => { if (!confirm('دڵنیایت؟')) return; remove(ref(db, 'warehouse/expired_damaged/' + id)).then(() => showToast('سڕایەوە')); };
 
@@ -1100,6 +1119,7 @@
         };
 
         // ============ یوزەر و سکویرتی ============
+        window.usersList = {};
         function initUsers(body) {
             body.innerHTML = `<div class="section-container">
                 <div class="section-toolbar">
@@ -1112,7 +1132,7 @@
         }
         function renderUsers() {
             const list = document.getElementById('usersList'); if (!list) return;
-            const entries = Object.entries(usersList);
+            const entries = Object.entries(window.usersList || {});
             if (entries.length === 0) { list.innerHTML = `<div class="empty-state"><i class="fa-solid fa-shield-halved"></i><p>هیچ یوزەرێک نییە</p></div>`; return; }
             list.innerHTML = entries.map(([id, u]) => `<div class="item-card"><div class="info"><h4>${escapeHtml(u.username||'')}</h4><div class="meta"><span>ڕۆڵ: ${escapeHtml(u.role||'بەکارهێنەر')}</span></div></div><div class="actions"><button class="btn-icon" onclick="deleteUser('${id}')"><i class="fa-solid fa-trash"></i></button></div></div>`).join('');
         }
@@ -1150,7 +1170,9 @@
             const to = document.getElementById('mtTo').value.trim();
             const amount = parseFloat(document.getElementById('mtAmount').value) || 0;
             if (!from || !to || amount <= 0) { showToast('هەموو خانەکان پڕ بکە'); return; }
-            push(ref(db, 'money_transfers'), { from, to, amount, date: nowStr(), timestamp: Date.now() }).then(() => {
+            const now = new Date();
+            const date = now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+            push(ref(db, 'money_transfers'), { from, to, amount, date, timestamp: Date.now() }).then(() => {
                 showToast('گواسترایەوە');
                 document.getElementById('mtFrom').value = '';
                 document.getElementById('mtTo').value = '';
@@ -1213,7 +1235,9 @@
             });
         }
         window.logSystemAction = (action) => {
-            push(ref(db, 'system_ops'), { action, date: nowStr(), timestamp: Date.now() }).then(() => { showToast('تۆمارکرا'); renderSystemOps(); });
+            const now = new Date();
+            const date = now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+            push(ref(db, 'system_ops'), { action, date, timestamp: Date.now() }).then(() => { showToast('تۆمارکرا'); renderSystemOps(); });
         };
 
         // ============ بارکردنی داتای سەرەتایی ============
@@ -1221,12 +1245,12 @@
         onValue(ref(db, 'people'), (snap) => { peopleList = snap.val() || {}; });
         onValue(ref(db, 'companies'), (snap) => { companiesList = snap.val() || {}; });
         onValue(ref(db, 'settings'), (snap) => { settingsData = snap.val() || {}; });
-        onValue(ref(db, 'expenses'), (snap) => { expensesList = snap.val() || {}; });
-        onValue(ref(db, 'payments'), (snap) => { paymentsList = snap.val() || {}; });
-        onValue(ref(db, 'sales_returns'), (snap) => { srList = snap.val() || {}; });
-        onValue(ref(db, 'purchase_returns'), (snap) => { prList = snap.val() || {}; });
-        onValue(ref(db, 'warehouse/expired_damaged'), (snap) => { expiredList = snap.val() || {}; });
-        onValue(ref(db, 'users'), (snap) => { usersList = snap.val() || {}; });
+        onValue(ref(db, 'expenses'), (snap) => { window.expensesList = snap.val() || {}; });
+        onValue(ref(db, 'payments'), (snap) => { window.paymentsList = snap.val() || {}; });
+        onValue(ref(db, 'sales_returns'), (snap) => { window.srList = snap.val() || {}; });
+        onValue(ref(db, 'purchase_returns'), (snap) => { window.prList = snap.val() || {}; });
+        onValue(ref(db, 'warehouse/expired_damaged'), (snap) => { window.expiredList = snap.val() || {}; });
+        onValue(ref(db, 'users'), (snap) => { window.usersList = snap.val() || {}; });
     </script>
 </body>
 </html>
