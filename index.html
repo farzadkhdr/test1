@@ -1,307 +1,1668 @@
 <!DOCTYPE html>
-<html lang="ckb" dir="rtl">
+<html lang="ku" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سیستەمی کامێرا - farzad developer</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
-  <style>
-    :root {
-      --bg: #070b12;
-      --card: rgba(15, 23, 42, 0.9);
-      --accent: #22c55e;
-      --danger: #ef4444;
-      --text: #f8fafc;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, sans-serif;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
-    .panel {
-      width: min(760px, 100%);
-      background: var(--card);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 18px;
-      padding: 18px;
-      display: grid;
-      gap: 14px;
-    }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .status {
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.18);
-      border: 1px solid var(--accent);
-      color: #86efac;
-      font-size: 0.9rem;
-    }
-    .status.err {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: var(--danger);
-      color: #fca5a5;
-    }
-    .controls {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    select, button {
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-    select {
-      flex: 1;
-      min-width: 200px;
-      background: #0f172a;
-      color: #fff;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-    }
-    button {
-      border: 0;
-      background: var(--accent);
-      color: #052e16;
-      cursor: pointer;
-    }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #020617;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-    }
-    video, canvas {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    canvas {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سیستەمی بەڕێوەبردنی هۆڵی لەشجوانی - IRON GYM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Vazirmatn', 'sans-serif'] },
+                    colors: {
+                        darkbg: '#070b14',
+                        cardbg: 'rgba(15, 23, 42, 0.75)',
+                        neonBlue: '#38bdf8',
+                        neonCyan: '#22d3ee',
+                        neonGreen: '#10b981',
+                        neonRed: '#f43f5e'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #070b14;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+                radial-gradient(at 50% 50%, rgba(34, 211, 238, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #f8fafc;
+            font-family: 'Vazirmatn', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-hover:hover {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.2);
+            transform: translateY(-4px);
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+        input, select, textarea { color-scheme: dark; }
+
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ================= WATERMARK BACKGROUND ================= */
+        .watermark-bg {
+            position: relative;
+            isolation: isolate;
+        }
+        .watermark-bg::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url('https://raw.githubusercontent.com/farzadkhdr/systam-qaha/main/C806206E-DEE2-4A4D-BD82-08BD6D6563E8.jpeg');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+            opacity: 0.10;
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 1rem;
+        }
+        .watermark-bg > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .watermark-table {
+            position: relative;
+            isolation: isolate;
+        }
+        .watermark-table::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url('https://raw.githubusercontent.com/farzadkhdr/systam-qaha/main/C806206E-DEE2-4A4D-BD82-08BD6D6563E8.jpeg');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+            opacity: 0.10;
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 0.75rem;
+        }
+        .watermark-table > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .watermark-full {
+            position: relative;
+            isolation: isolate;
+        }
+        .watermark-full::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url('https://raw.githubusercontent.com/farzadkhdr/systam-qaha/main/C806206E-DEE2-4A4D-BD82-08BD6D6563E8.jpeg');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+            opacity: 0.10;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .watermark-full > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        #print-area { display: none; }
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area {
+                display: block !important;
+                position: absolute;
+                left: 50%;
+                top: 20mm;
+                transform: translateX(-50%);
+                width: 120mm;
+                padding: 8mm;
+                margin: 0;
+                background: white !important;
+                color: black !important;
+                font-family: 'Vazirmatn', sans-serif;
+                direction: rtl;
+                border: 1px solid #000;
+                border-radius: 4px;
+            }
+            @page { size: A4; margin: 10mm; }
+        }
+    </style>
 </head>
-<body>
-  <main class="panel">
-    <div class="top">
-      <strong>سیستەمی کامێرا (Firebase)</strong>
-      <span id="status" class="status">چاوەڕوانی دەستپێکردن</span>
+<body class="antialiased selection:bg-neonBlue selection:text-slate-900">
+
+    <div id="toast-container" class="fixed top-5 left-5 z-[100] flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- LOCK SCREEN -->
+    <div id="lock-screen" class="watermark-full fixed inset-0 z-50 flex items-center justify-center bg-darkbg/95 backdrop-blur-xl p-4">
+        <div class="glass w-full max-w-md rounded-3xl p-8 text-center border border-slate-700/60 shadow-2xl relative overflow-hidden">
+            <div class="absolute -top-20 -right-20 w-40 h-40 bg-neonBlue/20 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-neonGreen/20 rounded-full blur-3xl"></div>
+            
+            <div class="relative z-10">
+                <div class="w-24 h-24 mx-auto mb-4 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center overflow-hidden shadow-lg shadow-neonBlue/10">
+                    <img id="lock-logo" src="" alt="Logo" class="w-full h-full object-cover hidden">
+                    <i id="lock-logo-icon" class="fa-solid fa-dumbbell text-3xl text-neonBlue"></i>
+                </div>
+                <h1 id="lock-system-name" class="text-2xl font-bold text-white mb-2">IRON GYM</h1>
+                <p class="text-slate-400 text-sm mb-6">تکایە وشەی نهێنی سیستەم بنووسە بۆ چوونەژوورەوە</p>
+                
+                <form id="login-form" onsubmit="handleSystemLogin(event)" class="space-y-4">
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="password" id="system-password-input" placeholder="وشەی نهێنی..." required
+                            class="w-full bg-slate-900/80 border border-slate-700 rounded-xl py-3.5 pr-11 pl-4 text-center text-lg tracking-widest focus:outline-none focus:border-neonBlue focus:ring-2 focus:ring-neonBlue/20 transition-all">
+                    </div>
+                    <p id="login-error" class="text-neonRed text-sm hidden"><i class="fa-solid fa-circle-exclamation ml-1"></i> وشەی نهێنی هەڵەیە!</p>
+                    <button type="submit" 
+                        class="w-full bg-gradient-to-l from-neonBlue to-neonCyan hover:from-sky-400 hover:to-cyan-300 text-slate-950 font-bold py-3.5 rounded-xl shadow-lg shadow-neonBlue/25 transition-all active:scale-95">
+                        چوونەژوورەوە
+                    </button>
+                </form>
+            </div>
+        </div>
     </div>
 
-    <div class="stage">
-      <video id="video" autoplay playsinline muted></video>
-      <canvas id="overlay"></canvas>
+    <!-- SETTINGS PASSWORD MODAL -->
+    <div id="settings-lock-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="glass w-full max-w-sm rounded-2xl p-6 text-center border border-slate-700 fade-in">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
+                <i class="fa-solid fa-shield-halved text-2xl text-amber-400"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-1">پاسووردی ڕێکخستنەکان</h3>
+            <p class="text-slate-400 text-sm mb-5">ئەم بەشە پارێزراوە، تکایە پاسوورد بنووسە</p>
+            <form onsubmit="handleSettingsLogin(event)" class="space-y-4">
+                <input type="password" id="settings-password-input" placeholder="پاسووردی ڕێکخستن..." required
+                    class="w-full bg-slate-900/90 border border-slate-700 rounded-xl py-3 px-4 text-center focus:outline-none focus:border-amber-400 transition-all">
+                <p id="settings-login-error" class="text-neonRed text-sm hidden">پاسوورد هەڵەیە!</p>
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl transition-all">کردنەوە</button>
+                    <button type="button" onclick="closeModal('settings-lock-modal')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white py-2.5 rounded-xl transition-all">هەڵوەشاندنەوە</button>
+                </div>
+            </form>
+        </div>
     </div>
 
-    <div class="controls">
-      <select id="cameraSelect">
-        <option value="">کامێرای بنەڕەتی</option>
-      </select>
-      <button id="startBtn" type="button">کردنەوەی کامێرا و چاودێری</button>
+    <!-- HEADER -->
+    <header class="glass sticky top-0 z-30 border-b border-slate-800/80 px-4 sm:px-8 py-3.5">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <div onclick="showSection('dashboard')" class="flex items-center gap-3 cursor-pointer group">
+                <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden group-hover:border-neonBlue transition-colors">
+                    <img id="header-logo" src="" alt="Logo" class="w-full h-full object-cover hidden">
+                    <i id="header-logo-icon" class="fa-solid fa-dumbbell text-lg text-neonBlue"></i>
+                </div>
+                <div>
+                    <h1 id="header-system-name" class="text-lg sm:text-xl font-bold text-white leading-tight group-hover:text-neonBlue transition-colors">IRON GYM</h1>
+                    <p id="header-date" class="text-xs text-slate-400"></p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="back-btn" onclick="showSection('dashboard')" class="hidden items-center gap-2 bg-slate-800/90 hover:bg-neonBlue hover:text-slate-950 text-slate-200 px-3.5 py-2 rounded-xl border border-slate-700 transition-all text-sm font-medium">
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                    <span class="hidden sm:inline">گەڕانەوە (Esc)</span>
+                </button>
+                <button onclick="lockSystem()" title="قفڵکردنی سیستەم" class="flex items-center gap-2 bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white px-3.5 py-2 rounded-xl border border-rose-500/30 transition-all text-sm font-medium">
+                    <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                    <span class="hidden sm:inline">قفڵکردن</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 py-8">
+
+        <!-- DASHBOARD -->
+        <section id="section-dashboard" class="watermark-bg fade-in min-h-[75vh] flex flex-col justify-center">
+            <div class="text-center mb-10">
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">بەخێربێیت بۆ سیستەمی بەڕێوەبردن</h2>
+                <p class="text-slate-400">یەکێک لە بەشەکانی خوارەوە هەڵبژێرە بۆ دەستپێکردن</p>
+            </div>
+
+            <!-- STATS CARDS -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto w-full mb-10">
+                <button onclick="showSection('players')" class="glass glass-hover rounded-2xl p-4 flex flex-col items-center gap-2 transition-all duration-300 group text-center">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-600/20 border border-emerald-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-users text-lg text-neonGreen"></i>
+                    </div>
+                    <p class="text-[11px] text-slate-400">کۆی یاریزانەکان</p>
+                    <p id="stat-total-players" class="text-xl font-bold text-white">0</p>
+                </button>
+
+                <button onclick="showSection('history')" class="glass glass-hover rounded-2xl p-4 flex flex-col items-center gap-2 transition-all duration-300 group text-center">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-hand-holding-dollar text-lg text-neonCyan"></i>
+                    </div>
+                    <p class="text-[11px] text-slate-400">کۆی پارەی واسڵکراو</p>
+                    <p id="stat-total-paid" class="text-sm sm:text-base font-bold text-neonCyan">0 د.ع</p>
+                </button>
+
+                <button onclick="showSection('players')" class="glass glass-hover rounded-2xl p-4 flex flex-col items-center gap-2 transition-all duration-300 group text-center">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-500/20 to-orange-600/20 border border-rose-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-coins text-lg text-neonRed"></i>
+                    </div>
+                    <p class="text-[11px] text-slate-400">کۆی پارەی ماوە</p>
+                    <p id="stat-total-remaining" class="text-sm sm:text-base font-bold text-neonRed">0 د.ع</p>
+                </button>
+
+                <button onclick="showSection('alerts')" class="glass glass-hover rounded-2xl p-4 flex flex-col items-center gap-2 transition-all duration-300 group text-center relative">
+                    <span id="stat-expired-badge" class="hidden absolute top-2 left-2 bg-neonRed text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-500/20 to-fuchsia-600/20 border border-rose-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-calendar-xmark text-lg text-neonRed"></i>
+                    </div>
+                    <p class="text-[11px] text-slate-400">گرێبەست تەواو بوو</p>
+                    <p id="stat-total-expired" class="text-xl font-bold text-neonRed">0</p>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto w-full">
+                <button onclick="showSection('register')" class="glass glass-hover rounded-3xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 group text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500/20 to-blue-600/20 border border-sky-500/30 flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-sky-500/10">
+                        <i class="fa-solid fa-user-plus text-xl text-neonBlue"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">تۆمارکردنی یاریزان</h3>
+                        <p class="text-xs text-slate-400">زیادکردنی یاریزانی نوێ بۆ داتابەیس</p>
+                    </div>
+                </button>
+
+                <button onclick="showSection('players')" class="glass glass-hover rounded-3xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 group text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-600/20 border border-emerald-500/30 flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-emerald-500/10">
+                        <i class="fa-solid fa-users text-xl text-neonGreen"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">ناوی یاریزانەکان</h3>
+                        <p class="text-xs text-slate-400">گەڕان، دەستکاری و سڕینەوەی یاریزانان</p>
+                    </div>
+                </button>
+
+                <button onclick="showSection('history')" class="glass glass-hover rounded-3xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 group text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-indigo-600/20 border border-cyan-500/30 flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-cyan-500/10">
+                        <i class="fa-solid fa-receipt text-xl text-neonCyan"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">مێژووی پارە واسڵکراوەکان</h3>
+                        <p class="text-xs text-slate-400">فلتەرکردن، دەستکاری و پرێنتی پسوڵە</p>
+                    </div>
+                </button>
+
+                <button onclick="showSection('payment')" class="glass glass-hover rounded-3xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 group text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500/20 to-fuchsia-600/20 border border-purple-500/30 flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-purple-500/10">
+                        <i class="fa-solid fa-hand-holding-dollar text-xl text-purple-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">پارە واسڵکردن</h3>
+                        <p class="text-xs text-slate-400">وەرگرتنی پارە لە یاریزان بە خێرایی</p>
+                    </div>
+                </button>
+
+                <button onclick="showSection('alerts')" class="glass glass-hover rounded-3xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 group text-center relative">
+                    <span id="expired-badge" class="hidden absolute top-4 left-4 bg-neonRed text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-lg shadow-rose-500/40 animate-pulse">0</span>
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500/20 to-orange-600/20 border border-rose-500/30 flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-rose-500/10">
+                        <i class="fa-solid fa-bell text-xl text-neonRed"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">ئاگاداری گرێبەستەکان</h3>
+                        <p class="text-xs text-slate-400">نوێکردنەوە و ناردنی نامەی واتسئەپ</p>
+                    </div>
+                </button>
+
+                <button onclick="requestSettingsAccess()" class="glass glass-hover rounded-3xl p-6 flex flex-col items-center justify-center gap-3 transition-all duration-300 group text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 to-yellow-600/20 border border-amber-500/30 flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg shadow-amber-500/10">
+                        <i class="fa-solid fa-gear text-xl text-amber-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">ڕێکخستنەکان</h3>
+                        <p class="text-xs text-slate-400">لۆگۆ، ناوی سیستەم و گۆڕینی پاسوورد</p>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- REGISTER PLAYER -->
+        <section id="section-register" class="hidden fade-in max-w-3xl mx-auto">
+            <div class="glass watermark-bg rounded-3xl p-6 sm:p-8 border border-slate-700/60 overflow-hidden">
+                <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-700/60">
+                    <div class="w-10 h-10 rounded-xl bg-sky-500/20 flex items-center justify-center text-neonBlue">
+                        <i class="fa-solid fa-user-plus text-base"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-white">تۆمارکردنی یاریزانی نوێ</h2>
+                        <p class="text-xs text-slate-400">زانیارییەکانی یاریزان بە وردی داخڵ بکە</p>
+                    </div>
+                </div>
+
+                <form id="register-form" onsubmit="registerPlayer(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium text-slate-300 mb-2">وێنەی یاریزان</label>
+                        <div class="flex items-center gap-4">
+                            <div class="w-20 h-20 rounded-xl bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
+                                <img id="reg-photo-preview" src="" class="w-full h-full object-cover hidden">
+                                <i id="reg-photo-icon" class="fa-solid fa-user text-slate-500 text-2xl"></i>
+                            </div>
+                            <input type="file" id="reg-photo-input" accept="image/*" onchange="previewRegPhoto(event)"
+                                class="text-xs text-slate-400 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-500/20 file:text-neonBlue hover:file:bg-sky-500/30 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium text-slate-300 mb-2">ناوی سیانی یاریزان <span class="text-neonRed">*</span></label>
+                        <input type="text" id="reg-name" required placeholder="نموونە: ئارام محەمەد ئەحمەد"
+                            class="w-full bg-slate-900/80 border border-slate-700 rounded-xl py-3 px-4 focus:outline-none focus:border-neonBlue transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">بڕی پارەی بەژداریکردن (دینار) <span class="text-neonRed">*</span></label>
+                        <input type="number" id="reg-fee" required min="0" placeholder="نموونە: 40000"
+                            class="w-full bg-slate-900/80 border border-slate-700 rounded-xl py-3 px-4 focus:outline-none focus:border-neonBlue transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">ژمارەی مۆبایل (بۆ واتسئەپ)</label>
+                        <input type="tel" id="reg-phone" placeholder="نموونە: 07501234567" dir="ltr"
+                            class="w-full bg-slate-900/80 border border-slate-700 rounded-xl py-3 px-4 text-right focus:outline-none focus:border-neonBlue transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">ڕێکەوتی بەژداریکردن <span class="text-neonRed">*</span></label>
+                        <input type="date" id="reg-start" required
+                            class="w-full bg-slate-900/80 border border-slate-700 rounded-xl py-3 px-4 focus:outline-none focus:border-neonBlue transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">ڕێکەوتی تەواوبوون <span class="text-neonRed">*</span></label>
+                        <input type="date" id="reg-end" required
+                            class="w-full bg-slate-900/80 border border-slate-700 rounded-xl py-3 px-4 focus:outline-none focus:border-neonBlue transition-all">
+                    </div>
+
+                    <div class="sm:col-span-2 pt-3 flex gap-3">
+                        <button type="submit" class="flex-1 bg-gradient-to-l from-neonBlue to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 font-bold py-3.5 rounded-xl shadow-lg shadow-neonBlue/20 transition-all active:scale-95 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-floppy-disk text-sm"></i> تۆمارکردنی یاریزان
+                        </button>
+                        <button type="reset" onclick="clearRegPhoto()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-6 rounded-xl transition-all">پاککردنەوە</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- PLAYERS LIST -->
+        <section id="section-players" class="hidden fade-in">
+            <div class="glass watermark-bg rounded-3xl p-6 border border-slate-700/60 overflow-hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-neonGreen">
+                            <i class="fa-solid fa-users text-base"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-white">لیستی یاریزانەکان</h2>
+                            <p id="players-count-text" class="text-xs text-slate-400">کۆی گشتی: 0 یاریزان</p>
+                        </div>
+                    </div>
+
+                    <div class="relative w-full sm:w-80">
+                        <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="search-players" oninput="renderPlayersTable()" placeholder="گەڕان بەدوای ناو یان مۆبایل..."
+                            class="w-full bg-slate-900/80 border border-slate-700 rounded-xl py-2.5 pr-10 pl-4 text-sm focus:outline-none focus:border-neonGreen transition-all">
+                    </div>
+                </div>
+
+                <div id="players-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- PAYMENT HISTORY -->
+        <section id="section-history" class="hidden fade-in">
+            <div class="glass watermark-bg rounded-3xl p-6 border border-slate-700/60 overflow-hidden">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center text-neonCyan">
+                            <i class="fa-solid fa-receipt text-base"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-white">مێژووی پارە واسڵکراوەکان</h2>
+                            <p id="history-summary-text" class="text-xs text-slate-400">کۆی واسڵکراو: 0 دینار</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="relative w-full sm:w-56">
+                            <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="filter-history-name" oninput="renderHistoryTable()" placeholder="گەڕان بەدوای ناو..."
+                                class="w-full bg-slate-900/80 border border-slate-700 rounded-xl py-2 pr-9 pl-3 text-sm focus:outline-none focus:border-neonCyan">
+                        </div>
+                        <input type="date" id="filter-history-from" onchange="renderHistoryTable()" title="لە بەرواری"
+                            class="bg-slate-900/80 border border-slate-700 rounded-xl py-2 px-3 text-sm focus:outline-none focus:border-neonCyan">
+                        <input type="date" id="filter-history-to" onchange="renderHistoryTable()" title="بۆ بەرواری"
+                            class="bg-slate-900/80 border border-slate-700 rounded-xl py-2 px-3 text-sm focus:outline-none focus:border-neonCyan">
+                        <button onclick="clearHistoryFilters()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl text-sm transition-all" title="پاککردنەوەی فلتەر">
+                            <i class="fa-solid fa-rotate-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="watermark-table overflow-x-auto rounded-2xl border border-slate-800">
+                    <table class="w-full text-right text-sm whitespace-nowrap">
+                        <thead class="bg-slate-900/90 text-slate-300 border-b border-slate-800">
+                            <tr>
+                                <th class="py-3.5 px-4 font-semibold">#</th>
+                                <th class="py-3.5 px-4 font-semibold">ناوی یاریزان</th>
+                                <th class="py-3.5 px-4 font-semibold">بڕی واسڵکراو</th>
+                                <th class="py-3.5 px-4 font-semibold">پارەی ماوە</th>
+                                <th class="py-3.5 px-4 font-semibold">بەروار</th>
+                                <th class="py-3.5 px-4 font-semibold">کات</th>
+                                <th class="py-3.5 px-4 font-semibold text-center">کردارەکان</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-slate-800/70"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAKE PAYMENT -->
+        <section id="section-payment" class="hidden fade-in max-w-2xl mx-auto">
+            <div class="glass watermark-bg rounded-3xl p-6 sm:p-8 border border-slate-700/60 overflow-hidden">
+                <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-700/60">
+                    <div class="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400">
+                        <i class="fa-solid fa-hand-holding-dollar text-base"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-white">پارە واسڵکردن</h2>
+                        <p class="text-xs text-slate-400">ناوی یاریزان بدۆزەرەوە و بڕی پارە وەربگرە</p>
+                    </div>
+                </div>
+
+                <form id="payment-form" onsubmit="submitPayment(event, false)" class="space-y-5">
+                    <div class="relative">
+                        <label class="block text-sm font-medium text-slate-300 mb-2">گەڕان بەدوای ناوی یاریزان <span class="text-neonRed">*</span></label>
+                        <input type="text" id="pay-search-input" autocomplete="off" oninput="handlePaymentSearch()" onfocus="handlePaymentSearch()" placeholder="دەست بکە بە نووسینی ناوی یاریزان..."
+                            class="w-full bg-slate-900/80 border border-slate-700 rounded-xl py-3 px-4 focus:outline-none focus:border-purple-400 transition-all">
+                        <input type="hidden" id="pay-player-id">
+                        <div id="pay-suggestions" class="hidden absolute z-20 w-full mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-60 overflow-y-auto divide-y divide-slate-800"></div>
+                    </div>
+
+                    <div id="pay-player-info" class="hidden grid grid-cols-3 gap-3 bg-slate-900/70 border border-slate-700/80 rounded-2xl p-4 text-center">
+                        <div>
+                            <p class="text-xs text-slate-400 mb-1">بڕی بەژداری</p>
+                            <p id="pay-info-fee" class="font-bold text-white text-sm sm:text-base">0 د.ع</p>
+                        </div>
+                        <div class="border-x border-slate-800">
+                            <p class="text-xs text-slate-400 mb-1">واسڵکراو</p>
+                            <p id="pay-info-paid" class="font-bold text-neonGreen text-sm sm:text-base">0 د.ع</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400 mb-1">پارەی ماوە</p>
+                            <p id="pay-info-rem" class="font-bold text-neonRed text-sm sm:text-base">0 د.ع</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">بڕی پارەی واسڵکراو (دینار) <span class="text-neonRed">*</span></label>
+                            <input type="number" id="pay-amount" required min="1" placeholder="بڕی پارە بنووسە..."
+                                class="w-full bg-slate-900/80 border border-slate-700 rounded-xl py-3 px-4 focus:outline-none focus:border-purple-400 transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">بەروار و کات (خۆکار)</label>
+                            <div id="pay-datetime-display" class="w-full bg-slate-900/40 border border-slate-800 rounded-xl py-3 px-4 text-slate-400 text-sm flex items-center justify-between">
+                                <span id="auto-date">--</span>
+                                <span id="auto-time" dir="ltr">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 flex flex-col sm:flex-row gap-3">
+                        <button type="submit" class="flex-1 bg-purple-600 hover:bg-purple-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-purple-500/20 transition-all active:scale-95 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check text-sm"></i> پاشەکەوتکردن
+                        </button>
+                        <button type="button" onclick="submitPayment(event, true)" class="flex-1 bg-gradient-to-l from-neonCyan to-neonBlue hover:opacity-90 text-slate-950 font-bold py-3.5 rounded-xl shadow-lg shadow-cyan-500/20 transition-all active:scale-95 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-print text-sm"></i> پاشەکەوتکردن و پرێنت
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ALERTS (from Firebase) -->
+        <section id="section-alerts" class="hidden fade-in">
+            <div class="glass watermark-bg rounded-3xl p-6 border border-slate-700/60 overflow-hidden">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-rose-500/20 flex items-center justify-center text-neonRed">
+                        <i class="fa-solid fa-bell text-base"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-white">ئاگاداری تەواوبوونی گرێبەست</h2>
+                        <p class="text-xs text-slate-400">داتا لە Firebase ەوە دەخوێندرێتەوە — گرێبەستە بەسەرچووەکان</p>
+                    </div>
+                </div>
+                <div id="alerts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="section-settings" class="hidden fade-in max-w-3xl mx-auto">
+            <div class="glass rounded-3xl p-6 sm:p-8 border border-slate-700/60">
+                <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-700/60">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400">
+                        <i class="fa-solid fa-gear text-base"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-white">ڕێکخستنەکانی سیستەم</h2>
+                        <p class="text-xs text-slate-400">گۆڕینی لۆگۆ، ناوی سیستەم و وشەی نهێنییەکان</p>
+                    </div>
+                </div>
+
+                <form id="settings-form" onsubmit="saveSettings(event)" class="space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-center bg-slate-900/50 p-5 rounded-2xl border border-slate-800">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">ناوی سیستەم</label>
+                            <input type="text" id="set-system-name" required
+                                class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 px-4 focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">ئەپلۆدکردنی لۆگۆ</label>
+                            <div class="flex items-center gap-4">
+                                <div class="w-14 h-14 rounded-xl bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
+                                    <img id="set-logo-preview" src="" class="w-full h-full object-cover hidden">
+                                    <i id="set-logo-icon" class="fa-solid fa-image text-slate-500 text-lg"></i>
+                                </div>
+                                <input type="file" id="set-logo-input" accept="image/*" onchange="previewLogoUpload(event)"
+                                    class="text-xs text-slate-400 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-500/20 file:text-amber-400 hover:file:bg-amber-500/30 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 bg-slate-900/50 p-5 rounded-2xl border border-slate-800">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">پاسووردی نوێی چوونەژوورەوەی سیستەم</label>
+                            <input type="password" id="set-sys-pass" placeholder="بە بەتاڵی جێی بهێڵە ئەگەر نایگۆڕیت"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 px-4 focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">پاسووردی نوێی بەشی ڕێکخستنەکان</label>
+                            <input type="password" id="set-admin-pass" placeholder="بە بەتاڵی جێی بهێڵە ئەگەر نایگۆڕیت"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 px-4 focus:outline-none focus:border-amber-400">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3.5 rounded-xl shadow-lg shadow-amber-500/20 transition-all active:scale-95">
+                        <i class="fa-solid fa-floppy-disk ml-1 text-sm"></i> پاشەکەوتکردنی ڕێکخستنەکان
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODALS -->
+    <div id="edit-player-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="glass w-full max-w-lg rounded-3xl p-6 border border-slate-700 fade-in">
+            <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-user-pen text-neonBlue text-base"></i> دەستکاریکردنی یاریزان
+            </h3>
+            <form onsubmit="savePlayerEdit(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input type="hidden" id="edit-p-id">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs text-slate-400 mb-1">وێنەی یاریزان</label>
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-xl bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
+                            <img id="edit-photo-preview" src="" class="w-full h-full object-cover hidden">
+                            <i id="edit-photo-icon" class="fa-solid fa-user text-slate-500 text-xl"></i>
+                        </div>
+                        <input type="file" id="edit-photo-input" accept="image/*" onchange="previewEditPhoto(event)"
+                            class="text-xs text-slate-400 file:ml-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-500/20 file:text-neonBlue hover:file:bg-sky-500/30 cursor-pointer">
+                    </div>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs text-slate-400 mb-1">ناوی یاریزان</label>
+                    <input type="text" id="edit-p-name" required class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2.5 px-3">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">بڕی بەژداریکردن</label>
+                    <input type="number" id="edit-p-fee" required min="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2.5 px-3">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">ژمارەی مۆبایل</label>
+                    <input type="tel" id="edit-p-phone" dir="ltr" class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2.5 px-3 text-right">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">ڕێکەوتی دەستپێکردن</label>
+                    <input type="date" id="edit-p-start" required class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2.5 px-3">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">ڕێکەوتی تەواوبوون</label>
+                    <input type="date" id="edit-p-end" required class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2.5 px-3">
+                </div>
+                <div class="sm:col-span-2 flex gap-3 pt-3">
+                    <button type="submit" class="flex-1 bg-neonBlue text-slate-950 font-bold py-2.5 rounded-xl">پاشەکەوتکردن</button>
+                    <button type="button" onclick="closeModal('edit-player-modal')" class="flex-1 bg-slate-800 text-white py-2.5 rounded-xl">داخستن</button>
+                </div>
+            </form>
+        </div>
     </div>
-  </main>
 
-  <script>
-    const DB_URL = "https://test-fe3cc-default-rtdb.firebaseio.com";
-    const ALERT_ENDPOINT = `${DB_URL}/live_alert.json`;
+    <div id="renew-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="glass w-full max-w-md rounded-3xl p-6 border border-slate-700 fade-in">
+            <h3 class="text-xl font-bold text-white mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-rotate text-neonGreen text-base"></i> نوێکردنەوەی گرێبەست
+            </h3>
+            <p id="renew-player-name" class="text-sm text-neonBlue mb-4"></p>
+            <form onsubmit="confirmRenew(event)" class="space-y-4">
+                <input type="hidden" id="renew-p-id">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">ڕێکەوتی دەستپێکردنەوەی نوێ</label>
+                    <input type="date" id="renew-start" required class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2.5 px-3">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">ڕێکەوتی کۆتاییهاتنی نوێ</label>
+                    <input type="date" id="renew-end" required class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2.5 px-3">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">بڕی پارەی بەژداریکردنی نوێ (دینار)</label>
+                    <input type="number" id="renew-fee" required min="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2.5 px-3">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="submit" class="flex-1 bg-neonGreen text-slate-950 font-bold py-2.5 rounded-xl">نوێکردنەوە</button>
+                    <button type="button" onclick="closeModal('renew-modal')" class="flex-1 bg-slate-800 text-white py-2.5 rounded-xl">داخستن</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-    const video = document.getElementById("video");
-    const overlay = document.getElementById("overlay");
-    const ctx = overlay.getContext("2d");
-    const statusEl = document.getElementById("status");
-    const startBtn = document.getElementById("startBtn");
-    const cameraSelect = document.getElementById("cameraSelect");
+    <div id="edit-payment-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="glass w-full max-w-sm rounded-3xl p-6 border border-slate-700 fade-in">
+            <h3 class="text-lg font-bold text-white mb-4">دەستکاری بڕی پارەی واسڵکراو</h3>
+            <form onsubmit="savePaymentEdit(event)" class="space-y-4">
+                <input type="hidden" id="edit-pay-id">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">بڕی پارە (دینار)</label>
+                    <input type="number" id="edit-pay-amount" required min="1" class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2.5 px-3">
+                </div>
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 bg-neonCyan text-slate-950 font-bold py-2.5 rounded-xl">پاشەکەوت</button>
+                    <button type="button" onclick="closeModal('edit-payment-modal')" class="flex-1 bg-slate-800 text-white py-2.5 rounded-xl">داخستن</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-    const cropCanvas = document.createElement("canvas");
-    const cropCtx = cropCanvas.getContext("2d");
+    <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="glass w-full max-w-sm rounded-3xl p-6 text-center border border-rose-500/40 fade-in">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-rose-500/20 flex items-center justify-center text-neonRed">
+                <i class="fa-solid fa-trash-can text-xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">دڵنیایت لە سڕینەوە؟</h3>
+            <p id="confirm-message" class="text-sm text-slate-400 mb-6">ئەم کردارە ناگەڕێتەوە.</p>
+            <div class="flex gap-3">
+                <button id="confirm-yes-btn" class="flex-1 bg-neonRed hover:bg-rose-600 text-white font-bold py-2.5 rounded-xl transition-all">بەڵێ، بیسڕەوە</button>
+                <button onclick="closeModal('confirm-modal')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white py-2.5 rounded-xl transition-all">نەخێر</button>
+            </div>
+        </div>
+    </div>
 
-    let model = null;
-    let activeStream = null;
-    let loopRunning = false;
-    let lastSend = 0;
+    <!-- A4 PRINT AREA -->
+    <div id="print-area">
+        <div style="text-align: center; border-bottom: 1px dashed #000; padding-bottom: 8px; margin-bottom: 8px;">
+            <img id="print-logo" src="" style="max-width: 55px; max-height: 55px; margin: 0 auto 5px; display: none;">
+            <h2 id="print-system-name" style="font-size: 16px; font-weight: bold; margin: 0;">IRON GYM</h2>
+            <p style="font-size: 11px; margin: 3px 0 0;">پسوڵەی وەرگرتنی پارە</p>
+        </div>
+        <div style="font-size: 12px; line-height: 1.8;">
+            <div style="display: flex; justify-content: space-between;">
+                <span>ناوی یاریزان:</span>
+                <strong id="print-player-name">-</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span>بڕی واسڵکراو:</span>
+                <strong id="print-amount">-</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span>بڕی پارەی ماوە:</span>
+                <strong id="print-remaining">-</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span>بەروار:</span>
+                <span id="print-date">-</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span>کات:</span>
+                <span id="print-time" dir="ltr">-</span>
+            </div>
+        </div>
+        <div style="text-align: center; border-top: 1px dashed #000; margin-top: 10px; padding-top: 6px; font-size: 10px;">
+            <p style="margin: 2px 0; font-size: 10px; line-height: 1.4;">
+                📍 ناونیشان: کەرکوک - جوت سایدی سلێمانی - نیزیک سەنتەری ڕۆشنبیری
+            </p>
+            <p style="margin: 2px 0; font-size: 10px; direction: ltr;">
+                📞 07708722201
+            </p>
+            <p style="margin-top: 5px;">سوپاس بۆ بەشداریکردنتان</p>
+        </div>
+    </div>
 
-    function setStatus(msg, isError = false) {
-      statusEl.textContent = msg;
-      statusEl.classList.toggle("err", isError);
-    }
+    <script>
+        const KEYS = {
+            PLAYERS: 'gym_players_v1',
+            PAYMENTS: 'gym_payments_v1',
+            SETTINGS: 'gym_settings_v1'
+        };
 
-    async function loadCamerasList() {
-      if (!navigator.mediaDevices?.enumerateDevices) return;
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      const cams = devices.filter(d => d.kind === "videoinput");
-      const current = cameraSelect.value;
-      cameraSelect.innerHTML = `<option value="">کامێرای بنەڕەتی</option>`;
-      cams.forEach((cam, idx) => {
-        const opt = document.createElement("option");
-        opt.value = cam.deviceId;
-        opt.textContent = cam.label || `کامێرا ${idx + 1}`;
-        cameraSelect.appendChild(opt);
-      });
-      if (current) cameraSelect.value = current;
-    }
+        const FIREBASE_URL = 'https://qaha-153cb-default-rtdb.firebaseio.com';
 
-    async function openCameraStream() {
-      if (!window.isSecureContext && location.hostname !== "localhost") {
-        throw new Error("پێویستی بە HTTPS یان localhost هەیە بۆ کامێرا.");
-      }
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error("وێبگەڕەکەت پشتگیری کامێرا ناکات.");
-      }
+        let players = [];
+        let payments = [];
+        let firebaseExpired = [];
+        let settings = {
+            systemName: 'IRON GYM',
+            logo: '',
+            sysPassword: '1234',
+            settingsPassword: 'admin'
+        };
 
-      if (activeStream) {
-        activeStream.getTracks().forEach(t => t.stop());
-      }
+        let pendingConfirmAction = null;
+        let tempLogoBase64 = '';
+        let tempRegPhotoBase64 = '';
+        let tempEditPhotoBase64 = '';
 
-      const selectedId = cameraSelect.value;
-      const attempts = selectedId
-        ? [{ video: { deviceId: { exact: selectedId } }, audio: false }]
-        : [
-            { video: { facingMode: { ideal: "environment" } }, audio: false },
-            { video: true, audio: false }
-          ];
-
-      let lastErr = null;
-      for (const constraints of attempts) {
-        try {
-          activeStream = await navigator.mediaDevices.getUserMedia(constraints);
-          video.srcObject = activeStream;
-          await video.play();
-          return;
-        } catch (err) {
-          lastErr = err;
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
-      }
-      throw lastErr || new Error("کامێرا نەکرایەوە.");
-    }
 
-    async function sendAlert(payload) {
-      try {
-        await fetch(ALERT_ENDPOINT, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+        function getNextMonthStr() {
+            const d = new Date();
+            d.setMonth(d.getMonth() + 1);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getCurrentTimeStr() {
+            return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+        }
+
+        function formatMoney(num) {
+            return Number(num || 0).toLocaleString('en-US') + ' د.ع';
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-500/90 border-emerald-400 text-white',
+                error: 'bg-rose-500/90 border-rose-400 text-white',
+                info: 'bg-sky-500/90 border-sky-400 text-white'
+            };
+            const icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', info: 'fa-circle-info' };
+            toast.className = `${colors[type]} border px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium fade-in pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-sm"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function askConfirm(message, onYes) {
+            document.getElementById('confirm-message').textContent = message;
+            pendingConfirmAction = onYes;
+            openModal('confirm-modal');
+        }
+
+        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+            if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+            pendingConfirmAction = null;
+            closeModal('confirm-modal');
         });
-      } catch (_) {}
-    }
 
-    function cropPersonDataUrl(bbox) {
-      const [x, y, w, h] = bbox;
-      const sx = Math.max(0, Math.floor(x));
-      const sy = Math.max(0, Math.floor(y));
-      const sw = Math.max(1, Math.min(video.videoWidth - sx, Math.floor(w)));
-      const sh = Math.max(1, Math.min(video.videoHeight - sy, Math.floor(h)));
+        function loadData() {
+            const savedSettings = localStorage.getItem(KEYS.SETTINGS);
+            if (savedSettings) {
+                settings = { ...settings, ...JSON.parse(savedSettings) };
+            } else {
+                localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+            }
 
-      cropCanvas.width = 360;
-      cropCanvas.height = Math.max(1, Math.round((sh / sw) * 360));
-      cropCtx.drawImage(video, sx, sy, sw, sh, 0, 0, cropCanvas.width, cropCanvas.height);
-      return cropCanvas.toDataURL("image/jpeg", 0.72);
-    }
+            const savedPlayers = localStorage.getItem(KEYS.PLAYERS);
+            const savedPayments = localStorage.getItem(KEYS.PAYMENTS);
 
-    async function detectLoop() {
-      if (!loopRunning) return;
+            if (savedPlayers) {
+                players = JSON.parse(savedPlayers);
+            } else {
+                const today = new Date();
+                const pastStart = new Date(); pastStart.setDate(today.getDate() - 40);
+                const pastEnd = new Date(); pastEnd.setDate(today.getDate() - 10);
+                const futureEnd = new Date(); futureEnd.setDate(today.getDate() + 20);
+                const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-      if (model && video.readyState >= 2 && video.videoWidth > 0) {
-        overlay.width = video.videoWidth;
-        overlay.height = video.videoHeight;
+                players = [
+                    { id: 'p_sample_1', name: 'ئارام محەمەد ئەحمەد', phone: '07501234567', fee: 40000, startDate: fmt(today), endDate: fmt(futureEnd), photo: '' },
+                    { id: 'p_sample_2', name: 'کاروان عەلی کەریم', phone: '07709876543', fee: 35000, startDate: fmt(pastStart), endDate: fmt(pastEnd), photo: '' }
+                ];
+                localStorage.setItem(KEYS.PLAYERS, JSON.stringify(players));
+            }
 
-        const predictions = await model.detect(video);
-        const persons = predictions.filter(p => p.class === "person" && p.score >= 0.55);
+            if (savedPayments) {
+                payments = JSON.parse(savedPayments);
+            } else {
+                payments = [
+                    { id: 'pay_sample_1', playerId: 'p_sample_1', playerName: 'ئارام محەمەد ئەحمەد', amount: 25000, date: getTodayStr(), time: '10:30 AM', remainingAfter: 15000 }
+                ];
+                localStorage.setItem(KEYS.PAYMENTS, JSON.stringify(payments));
+            }
+        }
 
-        ctx.clearRect(0, 0, overlay.width, overlay.height);
-        persons.forEach(p => {
-          const [x, y, w, h] = p.bbox;
-          ctx.strokeStyle = "#ef4444";
-          ctx.lineWidth = 3;
-          ctx.strokeRect(x, y, w, h);
+        // ================= FIREBASE: گرێبەستی بەسەرچوو =================
+        async function fetchExpiredFromFirebase() {
+            try {
+                const res = await fetch(`${FIREBASE_URL}/expired.json`);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+
+                if (!data) {
+                    firebaseExpired = [];
+                    return;
+                }
+
+                // داتا لە Firebase وەک object یان array دێت — بە هەردوو شێوە بەکاربهێنە
+                const arr = Array.isArray(data) ? data : Object.values(data);
+                firebaseExpired = arr.map((item, i) => ({
+                    id: item.id || ('fb_' + i),
+                    name: item.name || item.playerName || 'بێ ناو',
+                    phone: item.phone || '',
+                    startDate: item.startDate || item.start_date || '',
+                    endDate: item.endDate || item.end_date || '',
+                    fee: Number(item.fee || item.amount || 0),
+                    paid: Number(item.paid || 0)
+                }));
+            } catch (err) {
+                console.error('Firebase fetch error:', err);
+                firebaseExpired = [];
+            }
+        }
+
+        function savePlayers() {
+            localStorage.setItem(KEYS.PLAYERS, JSON.stringify(players));
+            updateExpiredBadge();
+            updateDashboardStats();
+        }
+
+        function savePayments() {
+            localStorage.setItem(KEYS.PAYMENTS, JSON.stringify(payments));
+            updateDashboardStats();
+        }
+
+        function applyBranding() {
+            document.getElementById('header-system-name').textContent = settings.systemName;
+            document.getElementById('lock-system-name').textContent = settings.systemName;
+            document.getElementById('print-system-name').textContent = settings.systemName;
+            document.getElementById('set-system-name').value = settings.systemName;
+
+            const hasLogo = Boolean(settings.logo);
+            const logoTargets = [
+                { img: 'header-logo', icon: 'header-logo-icon' },
+                { img: 'lock-logo', icon: 'lock-logo-icon' },
+                { img: 'set-logo-preview', icon: 'set-logo-icon' }
+            ];
+
+            logoTargets.forEach(t => {
+                const imgEl = document.getElementById(t.img);
+                const iconEl = document.getElementById(t.icon);
+                if (hasLogo) {
+                    imgEl.src = settings.logo;
+                    imgEl.classList.remove('hidden');
+                    if (iconEl) iconEl.classList.add('hidden');
+                } else {
+                    imgEl.classList.add('hidden');
+                    if (iconEl) iconEl.classList.remove('hidden');
+                }
+            });
+
+            const printLogo = document.getElementById('print-logo');
+            if (hasLogo) {
+                printLogo.src = settings.logo;
+                printLogo.style.display = 'block';
+            } else {
+                printLogo.style.display = 'none';
+            }
+        }
+
+        function getPlayerPaidTotal(playerId) {
+            return payments.filter(p => p.playerId === playerId).reduce((sum, p) => sum + Number(p.amount), 0);
+        }
+
+        function isExpired(endDateStr) {
+            return endDateStr <= getTodayStr();
+        }
+
+        function updateExpiredBadge() {
+            const localExpired = players.filter(p => isExpired(p.endDate)).length;
+            const count = localExpired + firebaseExpired.length;
+            const badge = document.getElementById('expired-badge');
+            const statBadge = document.getElementById('stat-expired-badge');
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove('hidden');
+                if (statBadge) {
+                    statBadge.textContent = count;
+                    statBadge.classList.remove('hidden');
+                }
+            } else {
+                badge.classList.add('hidden');
+                if (statBadge) statBadge.classList.add('hidden');
+            }
+        }
+
+        function updateDashboardStats() {
+            const totalPlayers = players.length;
+            const totalPaid = payments.reduce((sum, p) => sum + Number(p.amount), 0);
+            let totalRemaining = 0;
+            players.forEach(p => {
+                const paid = getPlayerPaidTotal(p.id);
+                const rem = p.fee - paid;
+                if (rem > 0) totalRemaining += rem;
+            });
+            const localExpired = players.filter(p => isExpired(p.endDate)).length;
+            const totalExpired = localExpired + firebaseExpired.length;
+
+            const el1 = document.getElementById('stat-total-players');
+            const el2 = document.getElementById('stat-total-paid');
+            const el3 = document.getElementById('stat-total-remaining');
+            const el4 = document.getElementById('stat-total-expired');
+            if (el1) el1.textContent = totalPlayers;
+            if (el2) el2.textContent = formatMoney(totalPaid);
+            if (el3) el3.textContent = formatMoney(totalRemaining);
+            if (el4) el4.textContent = totalExpired;
+        }
+
+        function handleSystemLogin(e) {
+            e.preventDefault();
+            const val = document.getElementById('system-password-input').value;
+            const err = document.getElementById('login-error');
+            if (val === settings.sysPassword) {
+                err.classList.add('hidden');
+                document.getElementById('lock-screen').classList.add('hidden');
+                document.getElementById('system-password-input').value = '';
+                updateDashboardStats();
+            } else {
+                err.classList.remove('hidden');
+            }
+        }
+
+        function lockSystem() {
+            document.getElementById('lock-screen').classList.remove('hidden');
+            document.getElementById('system-password-input').value = '';
+            document.getElementById('login-error').classList.add('hidden');
+            showSection('dashboard');
+        }
+
+        function requestSettingsAccess() {
+            document.getElementById('settings-password-input').value = '';
+            document.getElementById('settings-login-error').classList.add('hidden');
+            openModal('settings-lock-modal');
+            setTimeout(() => document.getElementById('settings-password-input').focus(), 100);
+        }
+
+        function handleSettingsLogin(e) {
+            e.preventDefault();
+            const val = document.getElementById('settings-password-input').value;
+            if (val === settings.settingsPassword) {
+                closeModal('settings-lock-modal');
+                tempLogoBase64 = settings.logo;
+                showSection('settings');
+            } else {
+                document.getElementById('settings-login-error').classList.remove('hidden');
+            }
+        }
+
+        function showSection(name) {
+            const sections = ['dashboard', 'register', 'players', 'history', 'payment', 'alerts', 'settings'];
+            sections.forEach(s => {
+                document.getElementById(`section-${s}`).classList.add('hidden');
+            });
+            document.getElementById(`section-${name}`).classList.remove('hidden');
+
+            const backBtn = document.getElementById('back-btn');
+            if (name === 'dashboard') {
+                backBtn.classList.add('hidden');
+                backBtn.classList.remove('flex');
+                updateExpiredBadge();
+                updateDashboardStats();
+            } else {
+                backBtn.classList.remove('hidden');
+                backBtn.classList.add('flex');
+            }
+
+            if (name === 'register') {
+                document.getElementById('reg-start').value = getTodayStr();
+                document.getElementById('reg-end').value = getNextMonthStr();
+            } else if (name === 'players') {
+                renderPlayersTable();
+            } else if (name === 'history') {
+                renderHistoryTable();
+            } else if (name === 'payment') {
+                updatePaymentClock();
+                document.getElementById('pay-search-input').value = '';
+                document.getElementById('pay-player-id').value = '';
+                document.getElementById('pay-player-info').classList.add('hidden');
+                document.getElementById('pay-suggestions').classList.add('hidden');
+            } else if (name === 'alerts') {
+                renderAlerts();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modalsOpen = ['edit-player-modal', 'renew-modal', 'edit-payment-modal', 'confirm-modal', 'settings-lock-modal']
+                    .some(id => !document.getElementById(id).classList.contains('hidden'));
+                if (modalsOpen) return;
+                const dash = document.getElementById('section-dashboard');
+                if (dash.classList.contains('hidden')) {
+                    showSection('dashboard');
+                }
+            }
         });
 
-        const now = Date.now();
-        if (persons.length > 0 && now - lastSend > 900) {
-          lastSend = now;
-          const image = cropPersonDataUrl(persons[0].bbox);
-          setStatus(`کەسێک بینرا (${persons.length}) - نێردرا`);
-          await sendAlert({
-            detected: true,
-            count: persons.length,
-            image,
-            updatedAt: now
-          });
-        } else if (persons.length === 0 && now - lastSend > 2500) {
-          lastSend = now;
-          setStatus("چالاکە - هیچ کەسێک نییە");
-          await sendAlert({
-            detected: false,
-            count: 0,
-            image: "",
-            updatedAt: now
-          });
-        }
-      }
-
-      requestAnimationFrame(detectLoop);
-    }
-
-    startBtn.addEventListener("click", async () => {
-      startBtn.disabled = true;
-      try {
-        setStatus("کردنەوەی کامێرا...");
-        await openCameraStream();
-        await loadCamerasList();
-
-        if (!model) {
-          setStatus("بارکردنی مۆدێلی ناسینەوە...");
-          if (typeof cocoSsd === "undefined") {
-            throw new Error("مۆدێلی TensorFlow/COCO-SSD بار نەبوو (ئینتەرنێت یان CDN بڵۆکە).");
-          }
-          model = await cocoSsd.load();
+        function previewRegPhoto(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                tempRegPhotoBase64 = evt.target.result;
+                const prev = document.getElementById('reg-photo-preview');
+                prev.src = tempRegPhotoBase64;
+                prev.classList.remove('hidden');
+                document.getElementById('reg-photo-icon').classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
         }
 
-        setStatus("چالاکە و دەپشکنێت");
-        loopRunning = true;
-        detectLoop();
-      } catch (err) {
-        const name = err?.name || "";
-        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
-          setStatus("مۆڵەتی کامێرا ڕەتکرایەوە لە وێبگەڕدا.", true);
-        } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
-          setStatus("هیچ کامێرایەک نەدۆزرایەوە.", true);
-        } else if (name === "NotReadableError") {
-          setStatus("کامێرا لەلایەن بەرنامەیەکی ترەوە بەکاردێت.", true);
-        } else {
-          setStatus(err?.message || "هەڵە لە کردنەوەی کامێرا.", true);
+        function clearRegPhoto() {
+            tempRegPhotoBase64 = '';
+            document.getElementById('reg-photo-preview').classList.add('hidden');
+            document.getElementById('reg-photo-preview').src = '';
+            document.getElementById('reg-photo-icon').classList.remove('hidden');
+            document.getElementById('reg-photo-input').value = '';
         }
-      } finally {
-        startBtn.disabled = false;
-      }
-    });
 
-    cameraSelect.addEventListener("change", async () => {
-      if (!activeStream) return;
-      try {
-        await openCameraStream();
-      } catch (err) {
-        setStatus(err?.message || "گۆڕینی کامێرا سەرکەوتوو نەبوو.", true);
-      }
-    });
-  </script>
+        function registerPlayer(e) {
+            e.preventDefault();
+            const newPlayer = {
+                id: 'p_' + Date.now(),
+                name: document.getElementById('reg-name').value.trim(),
+                fee: Number(document.getElementById('reg-fee').value),
+                phone: document.getElementById('reg-phone').value.trim(),
+                startDate: document.getElementById('reg-start').value,
+                endDate: document.getElementById('reg-end').value,
+                photo: tempRegPhotoBase64 || ''
+            };
+
+            players.unshift(newPlayer);
+            savePlayers();
+            e.target.reset();
+            clearRegPhoto();
+            document.getElementById('reg-start').value = getTodayStr();
+            document.getElementById('reg-end').value = getNextMonthStr();
+            showToast('یاریزان بە سەرکەوتوویی تۆمارکرا!');
+        }
+
+        function renderPlayersTable() {
+            const q = document.getElementById('search-players').value.trim().toLowerCase();
+            const container = document.getElementById('players-cards');
+            container.innerHTML = '';
+
+            const filtered = players.filter(p => 
+                p.name.toLowerCase().includes(q) || (p.phone && p.phone.includes(q))
+            );
+
+            document.getElementById('players-count-text').textContent = `کۆی گشتی: ${filtered.length} یاریزان`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-16 text-center text-slate-500">
+                        <i class="fa-solid fa-users-slash text-4xl mb-3 block text-slate-600"></i>
+                        <p>هیچ یاریزانێک نەدۆزرایەوە</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach((p) => {
+                const paid = getPlayerPaidTotal(p.id);
+                const rem = p.fee - paid;
+                const expired = isExpired(p.endDate);
+                const progress = p.fee > 0 ? Math.min(100, (paid / p.fee) * 100) : 0;
+
+                const statusBadge = expired
+                    ? `<span class="bg-rose-500/20 text-neonRed border border-rose-500/30 px-2.5 py-1 rounded-full text-xs font-bold">تەواوبوو</span>`
+                    : `<span class="bg-emerald-500/20 text-neonGreen border border-emerald-500/30 px-2.5 py-1 rounded-full text-xs font-bold">چالاک</span>`;
+
+                const avatarHtml = p.photo
+                    ? `<img src="${p.photo}" class="w-16 h-16 rounded-2xl object-cover border-2 border-slate-700">`
+                    : `<div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center border-2 border-slate-700"><i class="fa-solid fa-user text-slate-400 text-xl"></i></div>`;
+
+                container.innerHTML += `
+                    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 hover:border-neonBlue/50 transition-all">
+                        <div class="flex items-start gap-4 mb-4">
+                            ${avatarHtml}
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-start justify-between gap-2">
+                                    <h3 class="font-bold text-white text-base truncate">${p.name}</h3>
+                                    ${statusBadge}
+                                </div>
+                                <p class="text-xs text-slate-400 mt-1" dir="ltr"><i class="fa-solid fa-phone ml-1"></i> ${p.phone || 'نییە'}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+                            <div class="bg-slate-800/60 rounded-xl py-2 px-1">
+                                <p class="text-[10px] text-slate-400">بەژداری</p>
+                                <p class="text-xs font-bold text-white mt-0.5">${formatMoney(p.fee)}</p>
+                            </div>
+                            <div class="bg-emerald-500/10 rounded-xl py-2 px-1">
+                                <p class="text-[10px] text-emerald-400">واسڵکراو</p>
+                                <p class="text-xs font-bold text-neonGreen mt-0.5">${formatMoney(paid)}</p>
+                            </div>
+                            <div class="${rem > 0 ? 'bg-rose-500/10' : 'bg-slate-800/60'} rounded-xl py-2 px-1">
+                                <p class="text-[10px] ${rem > 0 ? 'text-rose-400' : 'text-slate-400'}">ماوە</p>
+                                <p class="text-xs font-bold ${rem > 0 ? 'text-neonRed' : 'text-slate-300'} mt-0.5">${formatMoney(rem)}</p>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+                                <span>دەستپێکردن: ${p.startDate}</span>
+                                <span>تەواوبوون: ${p.endDate}</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full ${progress >= 100 ? 'bg-neonGreen' : 'bg-neonBlue'}" style="width: ${progress}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button onclick="openEditPlayer('${p.id}')" class="flex-1 bg-sky-500/20 hover:bg-sky-500 text-neonBlue hover:text-slate-950 py-2 rounded-xl transition-all text-xs font-medium flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-pen-to-square"></i> دەستکاری
+                            </button>
+                            <button onclick="deletePlayer('${p.id}')" class="flex-1 bg-rose-500/20 hover:bg-rose-500 text-neonRed hover:text-white py-2 rounded-xl transition-all text-xs font-medium flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-trash"></i> سڕینەوە
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function openEditPlayer(id) {
+            const p = players.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('edit-p-id').value = p.id;
+            document.getElementById('edit-p-name').value = p.name;
+            document.getElementById('edit-p-fee').value = p.fee;
+            document.getElementById('edit-p-phone').value = p.phone || '';
+            document.getElementById('edit-p-start').value = p.startDate;
+            document.getElementById('edit-p-end').value = p.endDate;
+            
+            tempEditPhotoBase64 = p.photo || '';
+            const prev = document.getElementById('edit-photo-preview');
+            if (tempEditPhotoBase64) {
+                prev.src = tempEditPhotoBase64;
+                prev.classList.remove('hidden');
+                document.getElementById('edit-photo-icon').classList.add('hidden');
+            } else {
+                prev.classList.add('hidden');
+                prev.src = '';
+                document.getElementById('edit-photo-icon').classList.remove('hidden');
+            }
+            document.getElementById('edit-photo-input').value = '';
+            
+            openModal('edit-player-modal');
+        }
+
+        function previewEditPhoto(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                tempEditPhotoBase64 = evt.target.result;
+                const prev = document.getElementById('edit-photo-preview');
+                prev.src = tempEditPhotoBase64;
+                prev.classList.remove('hidden');
+                document.getElementById('edit-photo-icon').classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function savePlayerEdit(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-p-id').value;
+            const p = players.find(x => x.id === id);
+            if (!p) return;
+            p.name = document.getElementById('edit-p-name').value.trim();
+            p.fee = Number(document.getElementById('edit-p-fee').value);
+            p.phone = document.getElementById('edit-p-phone').value.trim();
+            p.startDate = document.getElementById('edit-p-start').value;
+            p.endDate = document.getElementById('edit-p-end').value;
+            if (tempEditPhotoBase64 !== undefined) p.photo = tempEditPhotoBase64;
+
+            payments.forEach(pay => { if (pay.playerId === id) pay.playerName = p.name; });
+
+            savePlayers();
+            savePayments();
+            closeModal('edit-player-modal');
+            renderPlayersTable();
+            showToast('زانیارییەکانی یاریزان نوێکرایەوە');
+        }
+
+        function deletePlayer(id) {
+            const p = players.find(x => x.id === id);
+            if (!p) return;
+            askConfirm(`ئایا دڵنیایت لە سڕینەوەی یاریزان (${p.name})؟ هەموو واسڵەکانی دەسڕێتەوە.`, () => {
+                players = players.filter(x => x.id !== id);
+                payments = payments.filter(x => x.playerId !== id);
+                savePlayers();
+                savePayments();
+                renderPlayersTable();
+                showToast('یاریزان سڕایەوە', 'info');
+            });
+        }
+
+        function clearHistoryFilters() {
+            document.getElementById('filter-history-name').value = '';
+            document.getElementById('filter-history-from').value = '';
+            document.getElementById('filter-history-to').value = '';
+            renderHistoryTable();
+        }
+
+        function renderHistoryTable() {
+            const nameQ = document.getElementById('filter-history-name').value.trim().toLowerCase();
+            const fromDate = document.getElementById('filter-history-from').value;
+            const toDate = document.getElementById('filter-history-to').value;
+            const tbody = document.getElementById('history-table-body');
+            tbody.innerHTML = '';
+
+            const filtered = payments.filter(pay => {
+                const matchName = pay.playerName.toLowerCase().includes(nameQ);
+                const matchFrom = !fromDate || pay.date >= fromDate;
+                const matchTo = !toDate || pay.date <= toDate;
+                return matchName && matchFrom && matchTo;
+            });
+
+            const totalAmount = filtered.reduce((sum, x) => sum + Number(x.amount), 0);
+            document.getElementById('history-summary-text').textContent = `ژمارە: ${filtered.length} پسوڵە | کۆی واسڵکراو: ${formatMoney(totalAmount)}`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-500">هیچ تۆمارێک نەدۆزرایەوە</td></tr>`;
+                return;
+            }
+
+            filtered.forEach((pay, idx) => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-800/40 transition-colors">
+                        <td class="py-3.5 px-4 text-slate-400">${idx + 1}</td>
+                        <td class="py-3.5 px-4 font-bold text-white">${pay.playerName}</td>
+                        <td class="py-3.5 px-4 text-neonGreen font-bold">${formatMoney(pay.amount)}</td>
+                        <td class="py-3.5 px-4 text-slate-300">${formatMoney(pay.remainingAfter)}</td>
+                        <td class="py-3.5 px-4 text-slate-300">${pay.date}</td>
+                        <td class="py-3.5 px-4 text-slate-400" dir="ltr">${pay.time}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="printReceipt('${pay.id}')" class="bg-cyan-500/20 hover:bg-neonCyan text-neonCyan hover:text-slate-950 p-2 rounded-lg transition-all text-xs" title="پرێنتی پسوڵە">
+                                    <i class="fa-solid fa-print"></i>
+                                </button>
+                                <button onclick="openEditPayment('${pay.id}')" class="bg-sky-500/20 hover:bg-sky-500 text-neonBlue hover:text-slate-950 p-2 rounded-lg transition-all text-xs" title="دەستکاری">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button onclick="deletePayment('${pay.id}')" class="bg-rose-500/20 hover:bg-rose-500 text-neonRed hover:text-white p-2 rounded-lg transition-all text-xs" title="سڕینەوە">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function openEditPayment(id) {
+            const pay = payments.find(x => x.id === id);
+            if (!pay) return;
+            document.getElementById('edit-pay-id').value = pay.id;
+            document.getElementById('edit-pay-amount').value = pay.amount;
+            openModal('edit-payment-modal');
+        }
+
+        function savePaymentEdit(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-pay-id').value;
+            const pay = payments.find(x => x.id === id);
+            if (!pay) return;
+            pay.amount = Number(document.getElementById('edit-pay-amount').value);
+            const player = players.find(p => p.id === pay.playerId);
+            if (player) {
+                pay.remainingAfter = Math.max(0, player.fee - getPlayerPaidTotal(player.id));
+            }
+            savePayments();
+            closeModal('edit-payment-modal');
+            renderHistoryTable();
+            showToast('بڕی پارەی واسڵکراو نوێکرایەوە');
+        }
+
+        function deletePayment(id) {
+            askConfirm('ئایا دڵنیایت لە سڕینەوەی ئەم پسوڵەیە؟', () => {
+                payments = payments.filter(x => x.id !== id);
+                savePayments();
+                renderHistoryTable();
+                showToast('پسوڵە سڕایەوە', 'info');
+            });
+        }
+
+        function printReceipt(paymentId) {
+            const pay = payments.find(x => x.id === paymentId);
+            if (!pay) return;
+            document.getElementById('print-player-name').textContent = pay.playerName;
+            document.getElementById('print-amount').textContent = formatMoney(pay.amount);
+            document.getElementById('print-remaining').textContent = formatMoney(pay.remainingAfter);
+            document.getElementById('print-date').textContent = pay.date;
+            document.getElementById('print-time').textContent = pay.time;
+            window.print();
+        }
+
+        function updatePaymentClock() {
+            document.getElementById('auto-date').textContent = getTodayStr();
+            document.getElementById('auto-time').textContent = getCurrentTimeStr();
+        }
+
+        function handlePaymentSearch() {
+            const input = document.getElementById('pay-search-input');
+            const box = document.getElementById('pay-suggestions');
+            const q = input.value.trim().toLowerCase();
+            const matches = players.filter(p => p.name.toLowerCase().includes(q));
+            box.innerHTML = '';
+
+            if (matches.length === 0) {
+                box.innerHTML = `<div class="p-3 text-sm text-slate-400 text-center">هیچ یاریزانێک نەدۆزرایەوە</div>`;
+            } else {
+                matches.forEach(p => {
+                    const paid = getPlayerPaidTotal(p.id);
+                    const rem = p.fee - paid;
+                    const div = document.createElement('div');
+                    div.className = 'p-3 hover:bg-slate-800 cursor-pointer flex items-center justify-between transition-colors';
+                    div.innerHTML = `
+                        <span class="font-medium text-white text-sm">${p.name}</span>
+                        <span class="text-xs ${rem > 0 ? 'text-neonRed' : 'text-neonGreen'}">ماوە: ${formatMoney(rem)}</span>
+                    `;
+                    div.onclick = () => selectPlayerForPayment(p.id);
+                    box.appendChild(div);
+                });
+            }
+            box.classList.remove('hidden');
+        }
+
+        function selectPlayerForPayment(id) {
+            const p = players.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('pay-player-id').value = p.id;
+            document.getElementById('pay-search-input').value = p.name;
+            document.getElementById('pay-suggestions').classList.add('hidden');
+
+            const paid = getPlayerPaidTotal(p.id);
+            const rem = p.fee - paid;
+
+            document.getElementById('pay-info-fee').textContent = formatMoney(p.fee);
+            document.getElementById('pay-info-paid').textContent = formatMoney(paid);
+            document.getElementById('pay-info-rem').textContent = formatMoney(rem);
+            document.getElementById('pay-player-info').classList.remove('hidden');
+            document.getElementById('pay-amount').value = rem > 0 ? rem : '';
+            document.getElementById('pay-amount').focus();
+        }
+
+        document.addEventListener('click', (e) => {
+            const input = document.getElementById('pay-search-input');
+            const box = document.getElementById('pay-suggestions');
+            if (input && box && !input.contains(e.target) && !box.contains(e.target)) {
+                box.classList.add('hidden');
+            }
+        });
+
+        function submitPayment(e, shouldPrint) {
+            if (e) e.preventDefault();
+            const playerId = document.getElementById('pay-player-id').value;
+            const amount = Number(document.getElementById('pay-amount').value);
+
+            if (!playerId) {
+                showToast('تکایە سەرەتا یاریزانێک لە لیستەکە هەڵبژێرە!', 'error');
+                return;
+            }
+            if (!amount || amount <= 0) {
+                showToast('تکایە بڕی پارەی دروست بنووسە!', 'error');
+                return;
+            }
+
+            const player = players.find(p => p.id === playerId);
+            if (!player) return;
+
+            const currentPaid = getPlayerPaidTotal(playerId);
+            const remainingAfter = player.fee - (currentPaid + amount);
+
+            const newPayment = {
+                id: 'pay_' + Date.now(),
+                playerId: player.id,
+                playerName: player.name,
+                amount: amount,
+                date: getTodayStr(),
+                time: getCurrentTimeStr(),
+                remainingAfter: remainingAfter
+            };
+
+            payments.unshift(newPayment);
+            savePayments();
+            showToast('پارە واسڵکردنەکە بە سەرکەوتوویی تۆمارکرا!');
+
+            document.getElementById('payment-form').reset();
+            document.getElementById('pay-player-id').value = '';
+            document.getElementById('pay-player-info').classList.add('hidden');
+            updatePaymentClock();
+
+            if (shouldPrint) {
+                printReceipt(newPayment.id);
+            }
+        }
+
+        function formatPhoneForWhatsApp(phone) {
+            if (!phone) return '';
+            let clean = phone.replace(/[^0-9]/g, '');
+            if (clean.startsWith('07')) {
+                clean = '964' + clean.substring(1);
+            } else if (clean.startsWith('7')) {
+                clean = '964' + clean;
+            }
+            return clean;
+        }
+
+        // ================= ALERTS: Firebase + Local =================
+        function renderAlerts() {
+            const grid = document.getElementById('alerts-grid');
+            grid.innerHTML = '';
+
+            const localExpired = players.filter(p => isExpired(p.endDate)).map(p => ({
+                ...p,
+                source: 'local'
+            }));
+
+            const fbExpired = firebaseExpired.map(p => ({
+                ...p,
+                source: 'firebase'
+            }));
+
+            const allExpired = [...fbExpired, ...localExpired];
+
+            if (allExpired.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center text-slate-400">
+                        <i class="fa-solid fa-circle-check text-4xl text-neonGreen mb-3 block"></i>
+                        <p class="text-lg font-medium text-white">هیچ یاریزانێک کاتەکەی تەواو نەبووە!</p>
+                        <p class="text-sm">هەموو گرێبەستەکان چالاکن.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            allExpired.forEach(p => {
+                const waPhone = formatPhoneForWhatsApp(p.phone);
+                const msg = `سڵاو بەڕێز ${p.name}،\nئاگادارتان دەکەینەوە کە ماوەی گرێبەستەکەتان لە (${settings.systemName}) تەواو بووە.\nڕێکەوتی دەستپێکردن: ${p.startDate}\nڕێکەوتی کۆتاییهاتن: ${p.endDate}\nبۆ نوێکردنەوە سەردانی هۆڵەکەمان بکەن. بەخێربێن!`;
+                const waUrl = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : '#';
+
+                const sourceBadge = p.source === 'firebase'
+                    ? `<span class="bg-sky-500/20 text-neonBlue border border-sky-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">Firebase</span>`
+                    : '';
+
+                grid.innerHTML += `
+                    <div class="bg-slate-900/80 border border-rose-500/30 rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-rose-500/60 transition-all">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="font-bold text-lg text-white">${p.name}</h3>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    ${sourceBadge}
+                                    <span class="bg-rose-500/20 text-neonRed text-xs font-bold px-2.5 py-1 rounded-full">بەسەرچووە</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1.5 text-sm text-slate-300">
+                                <p><i class="fa-solid fa-phone ml-2 text-slate-500 text-xs"></i> <span dir="ltr">${p.phone || 'نییە'}</span></p>
+                                <p><i class="fa-solid fa-calendar-check ml-2 text-slate-500 text-xs"></i> دەستپێکردن: ${p.startDate || '-'}</p>
+                                <p class="text-neonRed font-medium"><i class="fa-solid fa-calendar-xmark ml-2 text-xs"></i> تەواوبوون: ${p.endDate || '-'}</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 pt-2 border-t border-slate-800">
+                            ${p.source === 'local' 
+                                ? `<button onclick="openRenewModal('${p.id}')" class="flex-1 bg-neonGreen/20 hover:bg-neonGreen text-neonGreen hover:text-slate-950 font-bold py-2.5 rounded-xl text-sm transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-rotate text-xs"></i> نوێکردنەوە
+                                   </button>`
+                                : `<span class="flex-1 bg-slate-800 text-slate-400 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-not-allowed">
+                                    <i class="fa-solid fa-lock text-xs"></i> Firebase
+                                   </span>`
+                            }
+                            ${waPhone 
+                                ? `<a href="${waUrl}" target="_blank" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-sm transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-brands fa-whatsapp text-base"></i> واتسئەپ
+                                   </a>`
+                                : `<button disabled class="flex-1 bg-slate-800 text-slate-500 py-2.5 rounded-xl text-xs cursor-not-allowed">ژمارە نییە</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function openRenewModal(id) {
+            const p = players.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('renew-p-id').value = p.id;
+            document.getElementById('renew-player-name').textContent = p.name;
+            document.getElementById('renew-start').value = getTodayStr();
+            document.getElementById('renew-end').value = getNextMonthStr();
+            document.getElementById('renew-fee').value = p.fee;
+            openModal('renew-modal');
+        }
+
+        function confirmRenew(e) {
+            e.preventDefault();
+            const id = document.getElementById('renew-p-id').value;
+            const p = players.find(x => x.id === id);
+            if (!p) return;
+            p.startDate = document.getElementById('renew-start').value;
+            p.endDate = document.getElementById('renew-end').value;
+            p.fee = Number(document.getElementById('renew-fee').value);
+            savePlayers();
+            closeModal('renew-modal');
+            renderAlerts();
+            showToast('گرێبەستی یاریزانەکە بە سەرکەوتوویی نوێکرایەوە!');
+        }
+
+        function previewLogoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                tempLogoBase64 = evt.target.result;
+                const prev = document.getElementById('set-logo-preview');
+                prev.src = tempLogoBase64;
+                prev.classList.remove('hidden');
+                document.getElementById('set-logo-icon').classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            settings.systemName = document.getElementById('set-system-name').value.trim();
+            if (tempLogoBase64) settings.logo = tempLogoBase64;
+
+            const newSysPass = document.getElementById('set-sys-pass').value.trim();
+            const newAdminPass = document.getElementById('set-admin-pass').value.trim();
+            if (newSysPass) settings.sysPassword = newSysPass;
+            if (newAdminPass) settings.settingsPassword = newAdminPass;
+
+            localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+            applyBranding();
+            document.getElementById('set-sys-pass').value = '';
+            document.getElementById('set-admin-pass').value = '';
+            showToast('ڕێکخستنەکان بە سەرکەوتوویی پاشەکەوتکران!');
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadData();
+            applyBranding();
+            updateExpiredBadge();
+            updateDashboardStats();
+            document.getElementById('header-date').textContent = getTodayStr();
+            setInterval(updatePaymentClock, 10000);
+
+            // Load Firebase expired contracts
+            await fetchExpiredFromFirebase();
+            updateExpiredBadge();
+            updateDashboardStats();
+        });
+    </script>
 </body>
 </html>
