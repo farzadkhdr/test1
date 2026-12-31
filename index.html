@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>داشبۆردی ئەدمین — زانیارییەکان</title>
+  <title>داشبۆردی ئەدمین — زانیاری و وێنەکان</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -13,7 +13,7 @@
       padding: 16px;
       min-height: 100vh;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; }
+    .wrap { max-width: 1140px; margin: 0 auto; }
     header {
       display: flex;
       flex-wrap: wrap;
@@ -59,7 +59,7 @@
     }
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -83,16 +83,49 @@
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .name { font-size: 1.02rem; font-weight: 600; color: #f0f6fc; }
     .time { font-size: 0.82rem; color: #8b949e; direction: ltr; }
+    .card-body {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .thumb {
+      width: 148px;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #30363d;
+      cursor: pointer;
+      background: #0d1117;
+      flex-shrink: 0;
+    }
+    .no-photo {
+      width: 148px;
+      height: 112px;
+      border-radius: 10px;
+      border: 1px dashed #30363d;
+      background: #0d1117;
+      color: #8b949e;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      flex-shrink: 0;
+    }
     .grid {
+      flex: 1;
+      min-width: 240px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 8px;
       font-size: 0.88rem;
-      margin-bottom: 12px;
     }
     .field span { color: #8b949e; }
     .badge {
@@ -122,13 +155,43 @@
       border: 1px dashed #30363d;
       border-radius: 12px;
     }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      position: relative;
+      max-width: 92vw;
+      max-height: 88vh;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .modal-box img {
+      display: block;
+      max-width: 100%;
+      max-height: 78vh;
+      border-radius: 8px;
+    }
+    .modal-close {
+      margin-top: 10px;
+      width: 100%;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <div>
-        <h1>داشبۆردی ئەدمین — زانیارییە وەرگیراوەکان</h1>
+        <h1>داشبۆردی ئەدمین — زانیاری، لۆکشن و وێنەکان</h1>
         <div class="sub">https://test-fe3cc-default-rtdb.firebaseio.com/visits</div>
       </div>
       <div class="controls">
@@ -145,6 +208,10 @@
         <div class="stat-val" id="totalStat">0</div>
       </div>
       <div class="stat">
+        <div class="stat-label">وێنەی وەرگیراو</div>
+        <div class="stat-val" id="photoStat">0</div>
+      </div>
+      <div class="stat">
         <div class="stat-label">لۆکشنی وەرگیراو</div>
         <div class="stat-val" id="locStat">0</div>
       </div>
@@ -159,6 +226,13 @@
     </main>
   </div>
 
+  <div id="imgModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <img id="modalImg" src="" alt="وێنەی گەورەکراو" />
+      <button id="closeModal" class="btn modal-close" type="button">داخستن</button>
+    </div>
+  </div>
+
   <script>
     const DB_BASE = "https://test-fe3cc-default-rtdb.firebaseio.com/visits";
     const listEl = document.getElementById("list");
@@ -166,6 +240,9 @@
     const refreshBtn = document.getElementById("refreshBtn");
     const liveBtn = document.getElementById("liveBtn");
     const exportBtn = document.getElementById("exportBtn");
+    const modalEl = document.getElementById("imgModal");
+    const modalImgEl = document.getElementById("modalImg");
+    const closeModalBtn = document.getElementById("closeModal");
 
     let records = [];
     let autoLive = true;
@@ -185,9 +262,22 @@
       return isNaN(d) ? iso : d.toLocaleString("en-GB");
     }
 
+    function openPhoto(src) {
+      modalImgEl.src = src;
+      modalEl.classList.add("open");
+    }
+
+    function closePhoto() {
+      modalEl.classList.remove("open");
+      modalImgEl.src = "";
+    }
+
     function render(items) {
       const withLoc = records.filter(r => r.location && r.location.allowed).length;
+      const withPhoto = records.filter(r => r.photo && r.photo.allowed && r.photo.photoBase64).length;
+
       document.getElementById("totalStat").textContent = records.length;
+      document.getElementById("photoStat").textContent = withPhoto;
       document.getElementById("locStat").textContent = withLoc;
       document.getElementById("noLocStat").textContent = records.length - withLoc;
 
@@ -198,29 +288,36 @@
 
       listEl.innerHTML = items.map(r => {
         const loc = r.location || {};
-        const ok = Boolean(loc.allowed && loc.latitude !== undefined && loc.longitude !== undefined);
-        const mapUrl = loc.mapsUrl || (ok ? `https://maps.google.com/?q=${loc.latitude},${loc.longitude}` : "");
+        const okLoc = Boolean(loc.allowed && loc.latitude !== undefined && loc.longitude !== undefined);
+        const mapUrl = loc.mapsUrl || (okLoc ? `https://maps.google.com/?q=${loc.latitude},${loc.longitude}` : "");
+        const hasPhoto = Boolean(r.photo && r.photo.allowed && r.photo.photoBase64);
+
         return `
           <article class="card">
             <div class="card-top">
               <div class="name">${esc(r.name || "سەردانیکەری خۆکار")}</div>
               <div class="time">${esc(fmtDate(r.timestamp))}</div>
             </div>
-            <div class="grid">
-              <div class="field"><span>مۆبایل / ئامێر:</span> ${esc(r.device || "نادیار")}</div>
-              <div class="field"><span>سیستەم:</span> ${esc(r.os || "نادیار")}</div>
-              <div class="field"><span>وێبگەڕ:</span> ${esc(r.browser || "نادیار")}</div>
-              <div class="field"><span>شاشە:</span> ${esc(r.screen || "-")}</div>
-              <div class="field">
-                <span>لۆکشن:</span>
-                ${ok
-                  ? `<span class="badge ok">وەرگیرا (±${esc(loc.accuracyMeters ?? "?")}m)</span>`
-                  : `<span class="badge no">وەرنەگیرا</span>`}
+            <div class="card-body">
+              ${hasPhoto
+                ? `<img class="thumb" src="${esc(r.photo.photoBase64)}" alt="وێنەی سەردانیکەر" onclick="openPhoto(this.src)" />`
+                : `<div class="no-photo">${esc(r.photo && r.photo.error ? r.photo.error : "وێنە نییە")}</div>`}
+              <div class="grid">
+                <div class="field"><span>مۆبایل / ئامێر:</span> ${esc(r.device || "نادیار")}</div>
+                <div class="field"><span>سیستەم:</span> ${esc(r.os || "نادیار")}</div>
+                <div class="field"><span>وێبگەڕ:</span> ${esc(r.browser || "نادیار")}</div>
+                <div class="field"><span>شاشە:</span> ${esc(r.screen || "-")}</div>
+                <div class="field">
+                  <span>لۆکشن:</span>
+                  ${okLoc
+                    ? `<span class="badge ok">وەرگیرا (±${esc(loc.accuracyMeters ?? "?")}m)</span>`
+                    : `<span class="badge no">وەرنەگیرا</span>`}
+                </div>
+                <div class="field"><span>سەرچاوە:</span> ${esc(r.referrer || "راستەوخۆ")}</div>
               </div>
-              <div class="field"><span>سەرچاوە:</span> ${esc(r.referrer || "راستەوخۆ")}</div>
             </div>
             <div class="foot">
-              ${ok
+              ${okLoc
                 ? `<a class="map" href="${esc(mapUrl)}" target="_blank" rel="noopener">کردنەوەی لۆکشن لە Google Maps ↗</a>`
                 : `<span style="font-size:0.84rem;color:#8b949e;">${esc(loc.error || "ڕەزامەندی نەدرا")}</span>`}
               <button class="btn btn-danger" style="margin-right:auto;" onclick="removeItem('${esc(r.id)}')">سڕینەوە</button>
@@ -265,6 +362,9 @@
         filterAndRender();
       }
     }
+
+    closeModalBtn.addEventListener("click", closePhoto);
+    modalEl.addEventListener("click", (e) => { if (e.target === modalEl) closePhoto(); });
 
     liveBtn.addEventListener("click", () => {
       autoLive = !autoLive;
